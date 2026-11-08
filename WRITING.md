@@ -179,6 +179,13 @@ section, and the examples that name «module 01» come from it.
 
 - **One new thing at a time.** A sentence that brings in a symbol, a term and a result at once is
   dense however short it is. Introduce one, use it, then move on.
+- **Few numbers to hold.** Every number in a paragraph is something the reader has to keep in their
+  head, so a walk-through that gives node numbers and amounts in every clause loses them however
+  correct it is. Let the picture show the numbers and the text say what happens; name a number when
+  the argument needs that number. TDT4120 «Å oppheve flyt» traced 3 litres through four pipes clause
+  by clause («Da kan 4 få de 3 literne fra 2 i stedet, og de 3 literne som ikke lenger går fra 3 til 4,
+  kan ta røret fra 3 til 5, som har 3 ledig») and was «just too many numbers to keep up with». It now
+  says which water could take another way and why, and the sim shows the amounts.
 - **Motivate a formula before you use it.** Before the algebra starts, say which question the formula
   answers and which law or model it starts from.
 - **Show a formula before you put values into it.** Write the expression first, then substitute,
