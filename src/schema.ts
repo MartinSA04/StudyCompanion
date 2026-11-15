@@ -30,6 +30,20 @@ const examDateSchema = z.union([
   z.coerce.date().transform((d) => ({ value: d, precision: "day" as const })),
 ]);
 
+/**
+ * Tasks in a past paper marked as not worth the reader's time this year. Each
+ * value is the task list as free text, written the way the paper numbers its
+ * tasks ("1 og 3", "1 og deler av 2", "2 i, iv og v"), since a lecturer may say
+ * "parts of 2". The Eksamen page shows each kind with its own icon under the
+ * paper's name, explained once by a legend above the list (ui.examMark*).
+ */
+const examMarksSchema = z.strictObject({
+  /** Tasks the lecturer has said are not relevant this year. */
+  lecturer: z.string().optional(),
+  /** Tasks the guide judges less relevant, from what the lecturer has said. */
+  guide: z.string().optional(),
+});
+
 const examPaperSchema = z.strictObject({
   label: z.string(),
   /**
@@ -49,6 +63,10 @@ const examPaperSchema = z.strictObject({
   url: z.string().optional(),
   solutionUrl: z.string().optional(),
   date: examDateSchema.optional(),
+  /** Tasks in this paper marked as not relevant this year. Optional: a paper
+   *  without marks renders exactly as before, and the legend appears only
+   *  when some paper has marks. */
+  marks: examMarksSchema.optional(),
 });
 
 /** A reference-sheet formula entry (rendered by <FormulaSheet>). */
@@ -201,6 +219,31 @@ export const courseSchema = z.strictObject({
       authorityUrl: z
         .url()
         .default("https://fsweb.no/studentweb/login.jsf?inst=FSNTNU"),
+      /**
+       * What this year's exam covers, as the lecturer has said it: a list in
+       * the exam-priority box (the <ExamFocus> look) under the exam card, on
+       * the Eksamen page only. `title` defaults to ui.examFocusLabel. Each item
+       * is a string or `{ label, text }` (a bold run-in label); both may
+       * contain `$inline$` math. `message` is the lecturer's own words, shown
+       * verbatim with its line breaks in a dropdown labelled
+       * ui.examFocusMessageLabel; set `messageLang` when it is written in
+       * another language than the course (e.g. "en").
+       */
+      focus: z
+        .strictObject({
+          title: z.string().optional(),
+          items: z
+            .array(
+              z.union([
+                z.string(),
+                z.strictObject({ label: z.string(), text: z.string() }),
+              ]),
+            )
+            .min(1),
+          message: z.string().optional(),
+          messageLang: z.string().optional(),
+        })
+        .optional(),
     })
     .optional(),
 
@@ -434,6 +477,24 @@ export const courseSchema = z.strictObject({
         ),
       /** Muted link to exam.authorityUrl rendered on every exam-facts surface. */
       examAuthorityNote: z.string().default("Offisiell eksamensinfo"),
+      /** Default kicker of the exam.focus box on the Eksamen page. */
+      examFocusLabel: z.string().default("Eksamensfokus"),
+      /** Summary of the dropdown that holds exam.focus.message verbatim. */
+      examFocusMessageLabel: z.string().default("Se meldingen ordrett"),
+      /**
+       * Meaning of the lecturer's mark on a past paper (exams[].marks.lecturer):
+       * the legend line above the list, the hover label on the mark, the line
+       * a tap opens on a phone, and the screen-reader text before the tasks.
+       */
+      examMarkLecturer: z
+        .string()
+        .default("Ikke relevant i år, ifølge foreleseren."),
+      /** Meaning of the guide's own mark (exams[].marks.guide), used like examMarkLecturer. */
+      examMarkGuide: z
+        .string()
+        .default(
+          "Trolig lite relevant i år, ut fra det foreleseren har sagt om pensum.",
+        ),
       /** Heading for the dated-coursework agenda block on the overview. */
       deadlinesLabel: z.string().default("Frister"),
       /**

@@ -483,6 +483,19 @@ not ad-hoc `links[]` entries:
   whose month is also unknown simply omits `date`. Give every paper you quote a
   task from an `id` (`2025-des`, `kont-2024`; same ASCII rule as
   `formulas[].id`) so the module can cite it with `<ExamRef>` (§3).
+- **`course.exams[].marks`** — `{ lecturer?, guide? }`: tasks in a paper not
+  worth the reader's time this year, as free text the way the paper numbers
+  them («1 og 3», «1 og deler av 2»). `lecturer` is only for tasks the lecturer
+  actually named; tasks you infer from what the lecturer said about the syllabus
+  go in `guide`. Never mix the two, since the legend tells the reader which is
+  whose. A paper the lecturer did not comment on gets no `lecturer` mark, even
+  when the same rule clearly covers it.
+- **`course.exam.focus`** — when the lecturer says what the exam covers, put it
+  here: `items` in the guide's own words as short labelled lines (`{ label,
+  text }`), and the lecturer's message itself in `message`, verbatim, typos
+  included, since the dropdown promises the exact words. It shows on the Eksamen
+  page only. This is the exam's scope, not logistics: rooms, times and rules stay
+  out of the guide.
 - **`course.examArchive`** — `{ url, label? }` to the official **complete**
   archive. When the `exams[]` you list are a hand-picked selection, set this: the
   Eksamen page then shows a "these are the most relevant; older sets are in the

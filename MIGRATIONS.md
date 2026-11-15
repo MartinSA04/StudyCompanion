@@ -198,3 +198,23 @@ Migrate:
 3. In MDX, replace `<Formula … memorize />` with `<Formula … onSheet={false} />`.
    A leftover `memorize` prop fails the build with that hint.
 4. Set `schemaVersion: 5` in `content/course.yaml`.
+
+Additive since 5.0 (no migration, available when present):
+
+- `course.exam.focus` — `{ title?, items, message?, messageLang? }` (v5.3.0) →
+  a box under the exam card on the **Eksamen page only**, saying what this
+  year's exam covers as the lecturer said it. Same look as `<ExamFocus>`;
+  `title` defaults to `ui.examFocusLabel` («Eksamensfokus»). `items` is a list
+  of strings or `{ label, text }` (a bold run-in label), with `$inline$` math.
+  `message` is the lecturer's own words, shown verbatim with its line breaks in
+  a dropdown (`ui.examFocusMessageLabel`, «Se meldingen ordrett»); set
+  `messageLang` when it is in another language than the course.
+- `course.exams[].marks` — `{ lecturer?, guide? }` (v5.3.0), free-text task
+  lists («1 og deler av 2») → under the paper on the Eksamen page, a flag for
+  tasks the lecturer called not relevant and a circle-minus for tasks the guide
+  judges less relevant. A legend becomes the list's first row (only the kinds in
+  use); each mark repeats its meaning on hover and, on a tap, in a line inside
+  the row. The wording is `ui.examMarkLecturer` / `ui.examMarkGuide`.
+
+Courses that set neither field render exactly as before: no box, no legend, no
+script, and the same row markup.

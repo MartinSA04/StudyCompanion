@@ -174,6 +174,16 @@ test("ui string overrides default to the current Norwegian chrome", () => {
   assert.equal(parsed.ui.deadlinesLabel, "Frister");
   assert.equal(parsed.ui.nextDeadlineLabel, "Neste frist");
   assert.equal(parsed.ui.examAuthorityNote, "Offisiell eksamensinfo");
+  assert.equal(parsed.ui.examFocusLabel, "Eksamensfokus");
+  assert.equal(parsed.ui.examFocusMessageLabel, "Se meldingen ordrett");
+  assert.equal(
+    parsed.ui.examMarkLecturer,
+    "Ikke relevant i år, ifølge foreleseren.",
+  );
+  assert.equal(
+    parsed.ui.examMarkGuide,
+    "Trolig lite relevant i år, ut fra det foreleseren har sagt om pensum.",
+  );
   assert.equal(parsed.ui.hubLinkLabel, "Alle emner");
   assert.equal(parsed.ui.footerDisclaimer, "Merk at siden kan inneholde feil.");
   assert.equal(parsed.ui.reportIssueLabel, "Meld fra om eventuelle feil her.");
@@ -198,6 +208,60 @@ test("exam.authorityUrl defaults to Studentweb; exam.time stays a verbatim strin
   // the UTC-midnight print bug lib/dates.ts guards; it passes through verbatim.
   const timed = courseSchema.parse({ ...base, exam: { time: "09:00" } });
   assert.equal(timed.exam?.time, "09:00");
+});
+
+test("exam.focus takes string or { label, text } items, a verbatim message, and rejects typos", () => {
+  const parsed = courseSchema.parse({
+    ...base,
+    exam: {
+      focus: {
+        title: "Fra foreleseren",
+        items: [{ label: "Mest vekt", text: "Lagrange" }, "Se på øvingene."],
+        message: "Comments on previous exams:\n\nour main focus …",
+        messageLang: "en",
+      },
+    },
+  });
+  assert.deepEqual(parsed.exam?.focus?.items, [
+    { label: "Mest vekt", text: "Lagrange" },
+    "Se på øvingene.",
+  ]);
+  assert.equal(parsed.exam?.focus?.messageLang, "en");
+  // Absent unless set: a course without it renders no box.
+  assert.equal(
+    courseSchema.parse({ ...base, exam: {} }).exam?.focus,
+    undefined,
+  );
+  const bad = (focus: unknown) =>
+    courseSchema.safeParse({ ...base, exam: { focus } }).success;
+  assert.equal(bad({ items: [] }), false, "an empty list is a mistake");
+  assert.equal(bad({ items: ["x"], mesage: "typo" }), false);
+  assert.equal(bad({ items: [{ label: "L" }] }), false, "an item needs text");
+});
+
+test("exams[].marks holds optional free-text task lists and rejects other keys", () => {
+  const parsed = courseSchema.parse({
+    ...base,
+    exams: [
+      {
+        label: "A",
+        marks: { lecturer: "1 og deler av 2", guide: "2 i, iv og v" },
+      },
+      { label: "B", marks: { guide: "3" } },
+      { label: "C" },
+    ],
+  });
+  assert.deepEqual(parsed.exams[0].marks, {
+    lecturer: "1 og deler av 2",
+    guide: "2 i, iv og v",
+  });
+  assert.equal(parsed.exams[1].marks?.lecturer, undefined);
+  assert.equal(parsed.exams[2].marks, undefined);
+  const result = courseSchema.safeParse({
+    ...base,
+    exams: [{ label: "A", marks: { teacher: "1" } }],
+  });
+  assert.equal(result.success, false);
 });
 
 test("deadlines default to [] and reject unknown keys (strictObject)", () => {

@@ -8,6 +8,7 @@ import Glossary from "../components/Glossary.astro";
 import Flashcards from "../components/Flashcards.astro";
 import ExamList from "../components/ExamList.astro";
 import ExamCard from "../components/ExamCard.astro";
+import ExamFocusNote from "../components/ExamFocusNote.astro";
 import Icon from "../components/Icon.astro";
 import PageToc from "../components/PageToc.astro";
 import ImportanceTag from "../components/ImportanceTag.astro";
@@ -150,8 +151,8 @@ if (props.kind === "section") {
 // KaTeX-preload gate (lib/hasMath.ts): does THIS page paint any math? A module
 // checks its raw MDX body (delimiters + math-emitting widgets); the formula
 // sheet and the symbol list are always math; glossary/flashcards check their
-// real schema strings; the exam page renders none (its metadata is plain
-// strings, no renderMathString).
+// real schema strings; the exam page paints math only through the exam.focus
+// box (its other metadata is plain strings, no renderMathString).
 let hasMath = false;
 if (props.kind === "section") {
   const e = props.entry as { body?: string; filePath?: string };
@@ -174,6 +175,14 @@ if (props.kind === "section") {
   );
 } else if (props.kind === "flashcards") {
   hasMath = stringsHaveMath(flashcards.flatMap((c) => [c.front, c.back]));
+} else if (props.kind === "exams" && course.exam?.focus) {
+  const f = course.exam.focus;
+  hasMath = stringsHaveMath([
+    f.title ?? "",
+    ...f.items.flatMap((it) =>
+      typeof it === "string" ? [it] : [it.label, it.text],
+    ),
+  ]);
 }
 
 // ---- SEO + JSON-LD ----
@@ -557,6 +566,13 @@ const seo = {
             authorityNote={course.ui.examAuthorityNote}
           />
         )}
+        {course.exam?.focus && (
+          <ExamFocusNote
+            focus={course.exam.focus}
+            title={course.ui.examFocusLabel}
+            messageLabel={course.ui.examFocusMessageLabel}
+          />
+        )}
         {course.examArchive && (
           <p class="exam-archive-note">{course.ui.examArchiveNote}</p>
         )}
@@ -564,6 +580,10 @@ const seo = {
           exams={course.exams}
           language={course.language}
           archive={course.examArchive}
+          markLabels={{
+            lecturer: course.ui.examMarkLecturer,
+            guide: course.ui.examMarkGuide,
+          }}
         />
       </>
     )

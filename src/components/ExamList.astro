@@ -6,14 +6,71 @@ import Icon from "./Icon.astro";
 /**
  * A list of past exam papers with optional dates and solution links. Rendered
  * from `course.exams`, newest first.
+ *
+ * Papers may carry `marks`: tasks the lecturer called not relevant this year
+ * (flag) and tasks the guide judges less relevant (circle-minus). When any
+ * paper has marks, a legend becomes the list's tinted first row, and each mark
+ * explains itself again for a reader who has scrolled past it: a label on
+ * hover or keyboard focus, and on a tap a quiet line that opens inside the
+ * row (never a floating bubble on a phone, which covers the paper's title).
+ * Without marks the list renders exactly as it always has: no legend, no
+ * script, and the same row markup.
  */
 interface Props {
   exams: ExamPaper[];
   language?: string;
   /** Optional link to the full archive, rendered as the final list row. */
   archive?: { url: string; label: string };
+  /** Meaning of each mark (ui.examMarkLecturer / ui.examMarkGuide). */
+  markLabels?: { lecturer: string; guide: string };
 }
-const { exams, language = "nb", archive } = Astro.props;
+const {
+  exams,
+  language = "nb",
+  archive,
+  markLabels = {
+    lecturer: "Ikke relevant i år, ifølge foreleseren.",
+    guide:
+      "Trolig lite relevant i år, ut fra det foreleseren har sagt om pensum.",
+  },
+} = Astro.props;
+
+const MARK_KINDS = [
+  { key: "lecturer", icon: "flag", cls: "exam-mark-lecturer" },
+  { key: "guide", icon: "circle-minus", cls: "exam-mark-guide" },
+] as const;
+const marksOf = (e: ExamPaper) =>
+  MARK_KINDS.filter((k) => e.marks?.[k.key]?.trim()).map((k) => ({
+    ...k,
+    tasks: e.marks![k.key]!.trim(),
+    label: markLabels[k.key],
+  }));
+const usedKinds = MARK_KINDS.filter((k) =>
+  exams.some((e) => e.marks?.[k.key]?.trim()),
+);
+const hasMarks = usedKinds.length > 0;
+
+// A tap (or click) on a mark opens its meaning as a line inside the row and
+// closes it again. One delegated listener on document serves every row and
+// survives ClientRouter swaps; the flag stops a re-run (each visit to the
+// page) from adding a second listener, which would toggle twice. Emitted with
+// set:html, only when some paper has marks: prettier-plugin-astro cannot parse
+// an inline <script> body nested in a {cond && …} expression (see
+// .prettierignore on CourseLayout), and an unconditional script would change
+// every course's Eksamen page.
+const MARKS_SCRIPT = `(function () {
+  if (window.__scExamMarks) return;
+  window.__scExamMarks = true;
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest && ev.target.closest(".exam-mark");
+    if (!btn) return;
+    var line = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!line) return;
+    var open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    line.hidden = !open;
+  });
+})();`;
 
 const sorted = [...exams].sort((a, b) => {
   const ta = a.date ? a.date.value.getTime() : 0;
@@ -22,10 +79,22 @@ const sorted = [...exams].sort((a, b) => {
 });
 ---
 
+{
+  hasMarks && (
+    <div class="exam-legend">
+      {usedKinds.map((k) => (
+        <p class:list={["exam-legend-item", k.cls]}>
+          <Icon name={k.icon} size={14} />
+          <span>{markLabels[k.key]}</span>
+        </p>
+      ))}
+    </div>
+  )
+}
 <ul class="exam-list">
   {
-    sorted.map((e) => (
-      <li class="exam-row">
+    sorted.map((e, i) => (
+      <li class:list={["exam-row", { "has-marks": marksOf(e).length > 0 }]}>
         <div class="exam-main">
           <span class="exam-label">{e.label}</span>
           {e.date && (
@@ -51,6 +120,37 @@ const sorted = [...exams].sort((a, b) => {
             </a>
           )}
         </div>
+        {marksOf(e).length > 0 && (
+          <>
+            <p class="exam-marks">
+              {marksOf(e).map((m) => (
+                <button
+                  type="button"
+                  class:list={["exam-mark", m.cls]}
+                  aria-expanded="false"
+                  aria-controls={`exam-mark-${i}-${m.key}`}
+                >
+                  <Icon name={m.icon} size={14} />
+                  <span class="sr-only">{m.label} </span>
+                  <span class="exam-mark-tasks">{m.tasks}</span>
+                  <span class="exam-mark-tip" aria-hidden="true">
+                    {m.label}
+                  </span>
+                </button>
+              ))}
+            </p>
+            {marksOf(e).map((m) => (
+              <p
+                class:list={["exam-mark-line", m.cls]}
+                id={`exam-mark-${i}-${m.key}`}
+                hidden
+              >
+                <Icon name={m.icon} size={14} />
+                <span>{m.label}</span>
+              </p>
+            ))}
+          </>
+        )}
       </li>
     ))
   }
@@ -71,6 +171,7 @@ const sorted = [...exams].sort((a, b) => {
     )
   }
 </ul>
+{hasMarks && <script is:inline data-astro-rerun set:html={MARKS_SCRIPT} />}
 
 <style>
   .exam-list {
@@ -153,6 +254,138 @@ const sorted = [...exams].sort((a, b) => {
     color: var(--accent-ink);
   }
 
+  /* --- Marks: tasks not worth the reader's time this year --- */
+  /* The legend is the list's own first row: tinted like the archive footer,
+     joined to the list below it. */
+  .exam-legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--card);
+    font-size: var(--text-sm);
+  }
+  .exam-legend + .exam-list {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .exam-legend-item,
+  .exam-mark-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  /* Icons sit on the text's baseline grid, nudged to the x-height middle. */
+  .exam-legend-item :global(svg),
+  .exam-mark :global(svg),
+  .exam-mark-line :global(svg) {
+    flex: none;
+    position: relative;
+    top: 2px;
+  }
+  .exam-mark-lecturer :global(svg) {
+    color: var(--warning);
+  }
+  .exam-mark-guide :global(svg) {
+    color: var(--muted);
+  }
+  /* A marked row is a grid so the marks line spans the full width under the
+     name and the links, instead of wrapping in the narrow name column. Only
+     marked rows: every other row keeps the flex layout above. */
+  .exam-row.has-marks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+  }
+  .exam-marks {
+    grid-column: 1 / -1;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+    row-gap: 2px;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .exam-mark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--fg);
+    cursor: help;
+    border-radius: 3px;
+  }
+  /* The dotted underline is the abbreviation cue: these numbers explain
+     themselves. Solid while the row's line is open. */
+  .exam-mark-tasks {
+    text-decoration: underline dotted;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 3px;
+  }
+  .exam-mark[aria-expanded="true"] .exam-mark-tasks {
+    text-decoration-style: solid;
+  }
+  /* Hover label: above the marks line, from its left edge, never wider than
+     the row, so it cannot push the page sideways. Hover-capable pointers and
+     keyboard focus only; a tap opens the in-row line instead. */
+  .exam-mark-tip {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    z-index: 2;
+    width: max-content;
+    max-width: 100%;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-sm);
+    color: var(--fg);
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .exam-mark:hover .exam-mark-tip {
+      opacity: 1;
+    }
+  }
+  .exam-mark:focus-visible .exam-mark-tip {
+    opacity: 1;
+  }
+  .exam-mark[aria-expanded="true"] .exam-mark-tip {
+    opacity: 0;
+  }
+  /* Touch: a 44px hit area (the touch floor the chrome meets, see
+     touch-targets.spec) without moving anything: padding grown from the line
+     height, cancelled by an equal negative margin. */
+  @media (pointer: coarse) {
+    .exam-mark {
+      padding-block: calc((44px - 1lh) / 2);
+      margin-block: calc((1lh - 44px) / 2);
+    }
+  }
+  .exam-mark-line {
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+  /* display:flex would otherwise defeat [hidden]. */
+  .exam-mark-line[hidden] {
+    display: none;
+  }
+
   /* Paper: the print sheet spells out every external link's URL after it
      (shell.css, `a[href^="http"]::after`). Inside the nowrap, inline-flex
      links of an unshrinkable column that URL became one more unbreakable flex
@@ -161,10 +394,15 @@ const sorted = [...exams].sort((a, b) => {
      then one link per line with its URL wrapping under it — which is also
      the useful shape for a printed list of papers. */
   @media print {
-    .exam-row {
+    .exam-row,
+    .exam-row.has-marks {
+      display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-1);
+    }
+    .exam-mark-tip {
+      display: none;
     }
     .exam-links {
       flex-direction: column;

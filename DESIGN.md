@@ -382,6 +382,11 @@ Feel: restrained at rest, tactile on touch.
   no orchestrated page-load choreography.
 - **Don't** put per-course logic or derived colors in the framework; courses
   set explicit accent + accentDark (Explicit over Derived).
+- **Don't** open a floating label on a phone tap. A tap that explains
+  something opens a quiet line in flow, inside the element it explains (the
+  Eksamen page's task marks); a bubble on a narrow screen covers the very
+  content it explains. Hover labels are for hover-capable pointers and
+  keyboard focus only.
 
 ## 7. Adjudicated Design Decisions
 

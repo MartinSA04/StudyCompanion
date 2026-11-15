@@ -79,6 +79,17 @@ exam:
   # links here via ui.examAuthorityNote. Defaults to NTNU Studentweb; override
   # only if a different portal is authoritative for your course.
   # authorityUrl: "https://fsweb.no/studentweb/login.jsf?inst=FSNTNU"
+  # What the lecturer has said this year's exam covers → a box under the exam
+  # card, on the Eksamen page only. Items in your own words (a string or
+  # { label, text }); the lecturer's own message verbatim in `message`, behind
+  # a «Se meldingen ordrett» dropdown. See AUTHORING.md §7.
+  # focus:
+  #   title: "Fra foreleseren"
+  #   items:
+  #     - { label: "Mest vekt", text: "Lagrangeformalismen og små svingninger." }
+  #   message: |
+  #     our main focus was on …
+  #   messageLang: en
 
 # ── Reference formulas (optional → Formelsamling page + inline <FormulaRef>) ──
 # YAML LaTeX must be DOUBLE-QUOTED with ESCAPED backslashes: "\\dfrac{a}{b}".
@@ -152,6 +163,10 @@ exams:
       url: "https://example.com/exams/2025.pdf",
       solutionUrl: "https://example.com/exams/2025-losning.pdf",
     }
+  # `marks` (valgfri): oppgaver som ikke er verdt tida i år, som fritekst slik
+  # settet nummererer dem. `lecturer` bare for det foreleseren selv har sagt;
+  # `guide` for din egen vurdering ut fra det. Se AUTHORING.md §7.
+  #   marks: { lecturer: "1 og 3", guide: "2 c" }
   # Kjenner du bare måneden (settet er navngitt etter semesteret og har ingen
   # dato på forsiden), skriv YYYY-MM. Raden sorteres riktig, og siden viser
   # måneden i stedet for en dag ingen har verifisert. Se AUTHORING.md §7.
