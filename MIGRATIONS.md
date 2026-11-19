@@ -209,6 +209,10 @@ Additive since 5.0 (no migration, available when present):
   `message` is the lecturer's own words, shown verbatim with its line breaks in
   a dropdown (`ui.examFocusMessageLabel`, «Se meldingen ordrett»); set
   `messageLang` when it is in another language than the course.
+- `course.exam.focus.groups` — `[{ title, items }]` (v5.4.0) → further lists
+  in the same box, after the message, each under its own sub-heading: what the
+  lecturer said somewhere else than in the message, such as aloud in a Q&A
+  session. `items` takes the same lines as `focus.items`.
 - `course.exams[].marks` — `{ lecturer?, guide? }` (v5.3.0), free-text task
   lists («1 og deler av 2») → under the paper on the Eksamen page, a flag for
   tasks the lecturer called not relevant and a circle-minus for tasks the guide

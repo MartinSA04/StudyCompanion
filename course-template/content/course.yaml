@@ -82,7 +82,9 @@ exam:
   # What the lecturer has said this year's exam covers → a box under the exam
   # card, on the Eksamen page only. Items in your own words (a string or
   # { label, text }); the lecturer's own message verbatim in `message`, behind
-  # a «Se meldingen ordrett» dropdown. See AUTHORING.md §7.
+  # a «Se meldingen ordrett» dropdown. What the lecturer said elsewhere (aloud
+  # in a Q&A session) goes in `groups`, each list under its own sub-heading.
+  # See AUTHORING.md §7.
   # focus:
   #   title: "Fra foreleseren"
   #   items:
@@ -90,6 +92,10 @@ exam:
   #   message: |
   #     our main focus was on …
   #   messageLang: en
+  #   groups:
+  #     - title: "Sagt muntlig i spørretimen"
+  #       items:
+  #         - { label: "Ikke med i år", text: "Eulervinkler." }
 
 # ── Reference formulas (optional → Formelsamling page + inline <FormulaRef>) ──
 # YAML LaTeX must be DOUBLE-QUOTED with ESCAPED backslashes: "\\dfrac{a}{b}".

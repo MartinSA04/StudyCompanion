@@ -44,6 +44,17 @@ const examMarksSchema = z.strictObject({
   guide: z.string().optional(),
 });
 
+/** The lines of an `exam.focus` list: a string or `{ label, text }` (a bold
+ *  run-in label), both with `$inline$` math. Shared by `items` and `groups`. */
+const examFocusItemsSchema = z
+  .array(
+    z.union([
+      z.string(),
+      z.strictObject({ label: z.string(), text: z.string() }),
+    ]),
+  )
+  .min(1);
+
 const examPaperSchema = z.strictObject({
   label: z.string(),
   /**
@@ -227,21 +238,26 @@ export const courseSchema = z.strictObject({
        * contain `$inline$` math. `message` is the lecturer's own words, shown
        * verbatim with its line breaks in a dropdown labelled
        * ui.examFocusMessageLabel; set `messageLang` when it is written in
-       * another language than the course (e.g. "en").
+       * another language than the course (e.g. "en"). `groups` adds further
+       * lists after the message, each under its own sub-heading (`title`),
+       * for what the lecturer said somewhere else than in the message, such as
+       * aloud in a Q&A session, so the reader can tell the sources apart.
        */
       focus: z
         .strictObject({
           title: z.string().optional(),
-          items: z
-            .array(
-              z.union([
-                z.string(),
-                z.strictObject({ label: z.string(), text: z.string() }),
-              ]),
-            )
-            .min(1),
+          items: examFocusItemsSchema,
           message: z.string().optional(),
           messageLang: z.string().optional(),
+          groups: z
+            .array(
+              z.strictObject({
+                title: z.string(),
+                items: examFocusItemsSchema,
+              }),
+            )
+            .min(1)
+            .optional(),
         })
         .optional(),
     })

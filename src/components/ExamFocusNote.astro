@@ -10,9 +10,12 @@ import { renderMathString } from "../lib/katex.ts";
  * tint, flag kicker), holding a list of items with optional bold run-in labels
  * and, when `message` is set, the lecturer's own words verbatim in a native
  * dropdown (the `.sc-panel` disclosure every other dropdown uses), so it works
- * without JS and keeps the message's line breaks.
+ * without JS and keeps the message's line breaks. `groups` follow the message,
+ * each list under its own sub-heading: what the lecturer said elsewhere (a Q&A
+ * session) stays apart from what the message holds.
  */
 type Focus = NonNullable<NonNullable<Course["exam"]>["focus"]>;
+type Item = Focus["items"][number];
 interface Props {
   focus: Focus;
   /** Kicker used when `focus.title` is absent (ui.examFocusLabel). */
@@ -22,22 +25,17 @@ interface Props {
 }
 const { focus, title, messageLabel } = Astro.props;
 const message = focus.message?.trim();
+// One <li>'s HTML. renderMathString escapes the non-math text, so the string
+// is safe to set as HTML.
+const itemHtml = (item: Item) =>
+  typeof item === "string"
+    ? renderMathString(item)
+    : `<strong>${renderMathString(`${item.label}:`)}</strong> <span>${renderMathString(item.text)}</span>`;
 ---
 
 <Admonition tone="exam" icon="flag" title={focus.title ?? title}>
   <ul class="exam-focus-items">
-    {
-      focus.items.map((item) =>
-        typeof item === "string" ? (
-          <li set:html={renderMathString(item)} />
-        ) : (
-          <li>
-            <strong set:html={renderMathString(`${item.label}:`)} />{" "}
-            <span set:html={renderMathString(item.text)} />
-          </li>
-        ),
-      )
-    }
+    {focus.items.map((item) => <li set:html={itemHtml(item)} />)}
   </ul>
   {
     message && (
@@ -52,6 +50,21 @@ const message = focus.message?.trim();
       </details>
     )
   }
+  {
+    focus.groups?.map((group) => (
+      <div class="exam-focus-group">
+        <p
+          class="exam-focus-group-title"
+          set:html={renderMathString(group.title)}
+        />
+        <ul class="exam-focus-items">
+          {group.items.map((item) => (
+            <li set:html={itemHtml(item)} />
+          ))}
+        </ul>
+      </div>
+    ))
+  }
 </Admonition>
 
 <style>
@@ -62,11 +75,22 @@ const message = focus.message?.trim();
   .exam-focus-items li + li {
     margin-top: var(--space-1);
   }
-  .exam-focus-items strong {
+  /* :global — the run-in <strong> is built as an HTML string (itemHtml), so
+     it carries no scoped-style attribute. Kept under the scoped list class. */
+  .exam-focus-items :global(strong) {
     font-weight: var(--weight-semibold);
   }
   .exam-focus-message {
     margin-top: var(--space-3);
+  }
+  /* A group's sub-heading: semibold body text, set off from what comes before
+     by space alone (the box already carries the tone and the kicker). */
+  .exam-focus-group {
+    margin-top: var(--space-4);
+  }
+  .exam-focus-group-title {
+    margin: 0 0 var(--space-1);
+    font-weight: var(--weight-semibold);
   }
   /* Concrete radius, not `inherit`: a <summary> is slotted into the <details>
      UA shadow tree (see Derivation). */

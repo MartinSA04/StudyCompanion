@@ -46,6 +46,12 @@ exam:
 
       V2025: not relevant for our exam: 2, 4
     messageLang: en
+    # Det foreleseren sa et annet sted enn i meldingen, under egen overskrift.
+    groups:
+      - title: "Sagt muntlig i spørretimen"
+        items:
+          - { label: "Ikke med i år", text: "Eulervinkler og Greens funksjon." }
+          - { label: "Formelark", text: "kommer på eksamen, men deles ikke ut på forhånd." }
 
 # Canonical link to the official university course page (rendered in the hero +
 # footer), distinct from the free-form `links` list below.

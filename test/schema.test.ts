@@ -239,6 +239,42 @@ test("exam.focus takes string or { label, text } items, a verbatim message, and 
   assert.equal(bad({ items: [{ label: "L" }] }), false, "an item needs text");
 });
 
+test("exam.focus.groups holds titled lists of the same items, and rejects empty ones", () => {
+  const focus = (groups: unknown) => ({ items: ["x"], groups });
+  const parsed = courseSchema.parse({
+    ...base,
+    exam: {
+      focus: focus([
+        {
+          title: "Sagt muntlig i spørretimen",
+          items: [
+            { label: "Kommer ikke", text: "Eulervinkler." },
+            "Formelark.",
+          ],
+        },
+      ]),
+    },
+  });
+  assert.deepEqual(parsed.exam?.focus?.groups, [
+    {
+      title: "Sagt muntlig i spørretimen",
+      items: [{ label: "Kommer ikke", text: "Eulervinkler." }, "Formelark."],
+    },
+  ]);
+  // Absent unless set: a box without groups renders as before.
+  assert.equal(
+    courseSchema.parse({ ...base, exam: { focus: { items: ["x"] } } }).exam
+      ?.focus?.groups,
+    undefined,
+  );
+  const ok = (groups: unknown) =>
+    courseSchema.safeParse({ ...base, exam: { focus: focus(groups) } }).success;
+  assert.equal(ok([]), false, "an empty groups list is a mistake");
+  assert.equal(ok([{ title: "T", items: [] }]), false, "a group needs items");
+  assert.equal(ok([{ items: ["x"] }]), false, "a group needs its title");
+  assert.equal(ok([{ title: "T", items: ["x"], note: "typo" }]), false);
+});
+
 test("exams[].marks holds optional free-text task lists and rejects other keys", () => {
   const parsed = courseSchema.parse({
     ...base,

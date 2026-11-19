@@ -177,11 +177,14 @@ if (props.kind === "section") {
   hasMath = stringsHaveMath(flashcards.flatMap((c) => [c.front, c.back]));
 } else if (props.kind === "exams" && course.exam?.focus) {
   const f = course.exam.focus;
+  const lines = (items: typeof f.items) =>
+    items.flatMap((it) =>
+      typeof it === "string" ? [it] : [it.label, it.text],
+    );
   hasMath = stringsHaveMath([
     f.title ?? "",
-    ...f.items.flatMap((it) =>
-      typeof it === "string" ? [it] : [it.label, it.text],
-    ),
+    ...lines(f.items),
+    ...(f.groups ?? []).flatMap((g) => [g.title, ...lines(g.items)]),
   ]);
 }
 

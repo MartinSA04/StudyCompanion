@@ -495,7 +495,10 @@ not ad-hoc `links[]` entries:
   text }`), and the lecturer's message itself in `message`, verbatim, typos
   included, since the dropdown promises the exact words. It shows on the Eksamen
   page only. This is the exam's scope, not logistics: rooms, times and rules stay
-  out of the guide.
+  out of the guide. What the lecturer said somewhere else, such as aloud in a
+  Q&A session, goes in `groups`: `{ title, items }` lists after the message,
+  each under its own sub-heading («Sagt muntlig i spørretimen»). Never fold such
+  points into `items`, since the reader takes those to be in the message.
 - **`course.examArchive`** — `{ url, label? }` to the official **complete**
   archive. When the `exams[]` you list are a hand-picked selection, set this: the
   Eksamen page then shows a "these are the most relevant; older sets are in the
