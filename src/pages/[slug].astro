@@ -12,6 +12,8 @@ import ExamFocusNote from "../components/ExamFocusNote.astro";
 import Icon from "../components/Icon.astro";
 import PageToc from "../components/PageToc.astro";
 import ImportanceTag from "../components/ImportanceTag.astro";
+import ExamSwitch from "../components/ExamSwitch.astro";
+import { examKeyFor, examFoldCss } from "../lib/examMode.ts";
 import { loadCourse } from "../lib/loadCourse.ts";
 import { bodyHasMath, stringsHaveMath } from "../lib/hasMath.ts";
 import { readFileSync } from "node:fs";
@@ -112,6 +114,10 @@ let pageTitle = course.title;
 let Content: Awaited<ReturnType<typeof render>>["Content"] | null = null;
 let headings: { depth: number; slug: string; text: string }[] = [];
 let showToc = false;
+// Exam mode: the module has <ExamText> (flagged by lib/rehype-exam-text.ts),
+// and the rule that hides its folding text before the switch's script runs.
+let examText = false;
+let examCss = "";
 let updated: Date | undefined;
 let head: {
   index: string;
@@ -122,7 +128,12 @@ let head: {
 
 if (props.kind === "section") {
   const d = props.entry.data;
-  ({ Content, headings } = await render(props.entry));
+  const rendered = await render(props.entry);
+  ({ Content, headings } = rendered);
+  const fm = rendered.remarkPluginFrontmatter ?? {};
+  examText = fm.examText === true;
+  if (examText)
+    examCss = examFoldCss(fm.examSections ?? [], fm.examH2Count ?? 0);
   showToc = headings.filter((h) => h.depth === 2 || h.depth === 3).length >= 3;
   pageTitle = d.title;
   updated = d.updated;
@@ -367,6 +378,7 @@ const seo = {
             <h1>{head.title}</h1>
             <div class="mod-meta-row">
               <ImportanceTag importance={head.importance} />
+              {examText && <ExamSwitch storageKey={examKeyFor(course.code)} />}
             </div>
           </div>
           {course.features.progress && (
@@ -391,6 +403,8 @@ const seo = {
           />
         )}
 
+        {examCss && <style is:inline set:html={examCss} />}
+
         {/* data-pagefind-meta num: the module folio number, so the search
             palette can label each hit group "02 · <module>" (meta title is the
             page h1 already). */}
@@ -399,6 +413,7 @@ const seo = {
           data-pagefind-body
           data-pagefind-meta={`num:${head.index}`}
           data-section={head.order}
+          data-exam={examText ? "" : undefined}
         >
           <Content components={mdxComponents} />
         </article>

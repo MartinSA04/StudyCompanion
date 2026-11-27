@@ -12,6 +12,7 @@ import { rehypeTableScroll } from "./lib/rehype-table-scroll.ts";
 import { rehypeKatexScroll } from "./lib/rehype-katex-scroll.ts";
 import { rehypeKatexHeading } from "./lib/rehype-katex-heading.ts";
 import { rehypeKatexErrors } from "./lib/rehype-katex-errors.ts";
+import { rehypeExamText } from "./lib/rehype-exam-text.ts";
 import { findKatexErrors } from "./lib/katex.ts";
 import { findDuplicateIds } from "./lib/pageIds.ts";
 
@@ -286,6 +287,9 @@ export default function studyCompanion(
               rehypePagefindIgnoreKatex,
               rehypeKatexScroll,
               rehypeTableScroll,
+              // Exam mode: the «Kort | Hele» switch on each heading whose
+              // section has an <ExamText>, and the module's examText flag.
+              rehypeExamText,
             ],
             // Warm Flexoki-dark syntax theme instead of Astro's default cool
             // github-dark, so code sits in the warm-paper palette (see lib).

@@ -19,7 +19,25 @@ innholdskomponentene, slik at endringer kan verifiseres visuelt i begge tema.
 - Forstå hvordan en modul er bygd opp av frontmatter + MDX.
 </LearningGoals>
 
+{/* Exam mode (AUTHORING.md §11): an <ExamText> under a heading makes the
+    section foldable, and the module gets a «Kort | Hele» switch under its
+    title. «Notater» has none, so it shows in full in exam mode too. */}
+
+<ExamText>
+
+Modulen viser fram innholdskomponentene i rammeverket, og hvordan matte skrives.
+
+</ExamText>
+
 ## Matte i teksten
+
+<ExamText>
+
+Inline-matte skrives med `$…$` og flyter i setningen. Display-matte skrives med
+`$$…$$` på egne linjer, og et uttrykk som er for bredt for spalten, får sin egen
+horisontale scroll.
+
+</ExamText>
 
 Inline-matte som $E = h\nu$ flyter med setningen, mens display-matte står for seg
 selv på egen linje, venstrestilt på samme lesekant som teksten:
@@ -42,10 +60,23 @@ $$
 
 ### Identiteten $e^{i\pi} + 1 = 0$
 
+<ExamText>
+
+Inline-matte i en overskrift vises som rene symboler i innholdsmenyen.
+
+</ExamText>
+
 En overskrift kan selv inneholde inline-matte: Eulers identitet over vises som
 rene symboler i innholdsmenyen, ikke som rå LaTeX.
 
 ## Formler
+
+<ExamText>
+
+En `<Formula>` blir et panel, og flere på rad smelter sammen til ett. Med
+`block={false}` står formelen midt i en setning.
+
+</ExamText>
 
 En enkelt `<Formula>` blir et panel; flere på rad smelter sammen til ett:
 
@@ -57,6 +88,8 @@ Bruk `block={false}` for matte midt i en setning, slik som <Formula tex="c = \la
 
 ## Notater
 
+Et notat står i en farget boks, og fargen sier hva slags notat det er.
+
 <Callout type="note">Et vanlig notat med litt utfyllende kontekst.</Callout>
 
 <Callout type="tip">Tips: du kan ha matte som $\theta_c$ inne i callouts også.</Callout>
@@ -64,6 +97,13 @@ Bruk `block={false}` for matte midt i en setning, slik som <Formula tex="c = \la
 <Callout type="warning" title="Fortegnet til $s'$">Pass på fortegnskonvensjonen når du bruker tynnlinseformelen.</Callout>
 
 ## Utledning
+
+<ExamText>
+
+Grensevinkelen følger av Snells lov med $\theta_2 = 90^\circ$, fordi det brutte
+lyset da går langs flaten.
+
+</ExamText>
 
 <Derivation title="Utledning av grensevinkelen $\theta_c$">
 Sett $\theta_2 = 90^\circ$ i Snells lov, fordi det brutte lyset da går langs flaten:

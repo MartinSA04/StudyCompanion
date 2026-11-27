@@ -261,6 +261,7 @@ import Icon from "./Icon.astro";
 
 <script>
   import { onPage } from "../lib/pageLifecycle.ts";
+  import { EXAM_SEARCH_FLAG } from "../lib/examMode.ts";
   type PagefindSubResult = { title: string; url: string; excerpt: string };
   type PagefindData = {
     url: string;
@@ -453,10 +454,19 @@ import Icon from "./Icon.astro";
         (totalPages > shownPages
           ? `<p class="search-more">Treff på ${totalPages} sider — viser de ${shownPages} første. Skriv mer for å avgrense.</p>`
           : "");
-      // Close the dialog when a result is chosen.
-      results
-        .querySelectorAll("a")
-        .forEach((a) => a.addEventListener("click", () => dialog.close()));
+      // Close the dialog when a result is chosen. In exam mode the hit may be
+      // in folded text, so the section it lands in opens in full (ExamSwitch
+      // reads this flag on arrival).
+      results.querySelectorAll("a").forEach((a) =>
+        a.addEventListener("click", () => {
+          dialog.close();
+          try {
+            sessionStorage.setItem(EXAM_SEARCH_FLAG, a.href);
+          } catch {
+            /* storage blocked */
+          }
+        }),
+      );
     };
 
     let token = 0;

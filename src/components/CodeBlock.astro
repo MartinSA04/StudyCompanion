@@ -31,14 +31,29 @@ interface Props {
   activeLines?: number[];
   /** Stable id so a <Simulation> can target THIS block: `api.codeBlock("id")`. */
   id?: string;
+  /**
+   * Keep the block visible in exam mode (AUTHORING.md §11), where code
+   * otherwise folds with the running text. A block a stepper drives (one with
+   * an `id`) always stays.
+   */
+  exam?: boolean;
 }
-const { code, lang = "text", title, activeLine, activeLines, id } = Astro.props;
+const {
+  code,
+  lang = "text",
+  title,
+  activeLine,
+  activeLines,
+  id,
+  exam = false,
+} = Astro.props;
 const initial = activeLines ?? (activeLine != null ? [activeLine] : []);
 ---
 
 <figure
   class="codeblock"
   data-code-block={id}
+  data-exam-keep={exam ? "" : undefined}
   data-active-lines={initial.length ? initial.join(",") : undefined}
 >
   {title && <figcaption class="codeblock-title">{title}</figcaption>}

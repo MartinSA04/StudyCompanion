@@ -82,6 +82,7 @@ Reach for a widget by intent. All are global in MDX — **no imports**.
 | Lay out a reference / complexity table (math cells, scrolls) | `<Table>` |
 | List module objectives / exam priorities | `<LearningGoals>` / `<ExamFocus>` |
 | Recap at the end of a module | `<KeyTakeaways>` |
+| Give a section its short text for exam mode | `<ExamText>` — see §11 |
 | Add a note / tip / warning | `<Callout type="…">` |
 | Drop a short aside / cross-ref in the margin | `<Sidenote>` |
 | Put a derivation (for rigor) or an application of a result behind a toggle | `<Derivation>` |
@@ -600,3 +601,53 @@ The framework then injects GoatCounter's async script on every page. Notes:
   no consent banner is required.
 - **Verbatim endpoint.** Use the full count URL including the `/count` path; it
   is taken as-is (no derivation). Omit the whole `analytics` block to disable.
+
+---
+
+## 11. Exam mode — `<ExamText>`
+
+Exam mode is a much shorter version of a module for a reader going over the
+whole syllabus before an exam. What to write is WRITING.md §11; this is the
+mechanics.
+
+Put an `<ExamText>` directly under each `##` heading, and one in the opening
+after `<LearningGoals>`. Write it as a block, with blank lines inside the tags:
+
+```mdx
+## Dybde-først-søk
+
+<ExamText>
+
+DFS går videre fra den nyeste grå noden …
+
+</ExamText>
+```
+
+A module with any exam text gets a «Kort | Hele» switch under its title.
+«Hele», the default, is the normal page, and the exam texts are hidden. On
+«Kort», every section with an exam text shows it in place of its running text,
+and its heading gets a «Kort | Hele» switch of its own that shows that one
+section in full. The reader's choice is saved for the course, so the next module
+opens the same way. Exam texts are left out of the search index, which has the
+full text.
+
+On «Kort», a section keeps its headings (`##` and `###`), `<LearningGoals>`,
+`<Callout>`, `<ExamFocus>`, `<KeyTakeaways>`, `<Statement>`, `<Formula>`,
+`<Figure>`, `<Table>` and markdown tables, `<Example>` (exam tasks and worked
+examples, with the solution closed), `<Quiz>`, `<SelfCheck>`, `<Hints>`,
+`<Steps>`, `<Compare>`, `<Simulation>` and `<Stepper>`. Everything else
+folds: paragraphs, lists, display math in the running text, `<Derivation>`,
+`<Video>`, `<Sidenote>`, block quotes and code. In browsers that support
+`hidden="until-found"` (current Chrome, Edge, Firefox and Safari), find-in-page
+still reaches folded text, and a match opens its section. A link into folded
+text, or a search hit in a folded section, opens it too. Printing on «Kort»
+prints the short version.
+
+- **Code.** A `<CodeBlock>` a stepper drives (one with an `id`) stays with its
+  stepper. Give any other block `exam` to keep it, for code the reader must be
+  able to write: `<CodeBlock exam title="DFS-Visit" code={…} />`. Fenced code
+  always folds.
+- **Subsections.** A `###` heading stays, so give its subsection an exam text
+  of its own when it has nothing else that stays, or the heading stands empty.
+- **A section without an exam text** shows in full in exam mode and has no
+  switch. Only a top-level `<ExamText>` counts, not one inside another widget.

@@ -1,0 +1,215 @@
+---
+/**
+ * Exam mode's module switch (lib/examMode.ts), under the module title next to
+ * the importance tag. Rendered only on a module that has `<ExamText>`.
+ *
+ * «Kort» turns exam mode on for the whole module: every section with an exam
+ * text shows it, its running text folds, and its heading gets a «Kort | Hele»
+ * switch of its own (rendered at build time by lib/rehype-exam-text.ts). «Hele»
+ * is the normal page. The choice is saved per course, like the theme, so the
+ * next module opens the same way; CourseLayout's head script applies it to
+ * <html data-exam> before first paint. A heading's switch is not saved.
+ *
+ * The buttons carry no aria-pressed in the HTML: their look before the script
+ * runs comes from <html data-exam> (shell.css), and the script then sets
+ * aria-pressed to match.
+ */
+interface Props {
+  /** localStorage key, namespaced per course: `sc:exam:<code>`. */
+  storageKey: string;
+}
+const { storageKey } = Astro.props;
+---
+
+<span
+  class="exam-seg exam-switch"
+  role="group"
+  aria-label="Visning av modulen"
+  data-exam-key={storageKey}
+>
+  <button type="button" data-mode="kort">Kort</button>
+  <button type="button" data-mode="hele">Hele</button>
+</span>
+{
+  /* Without JavaScript the switch could do nothing: the page is the normal one. */
+}
+<noscript
+  ><style is:inline>
+    .exam-switch {
+      display: none;
+    }
+  </style></noscript
+>
+
+<script>
+  import { onPage } from "../lib/pageLifecycle.ts";
+  import { EXAM_KEEP, EXAM_ON, EXAM_SEARCH_FLAG } from "../lib/examMode.ts";
+
+  type Mode = "kort" | "hele";
+  type Section = {
+    head: Element | null;
+    nodes: Element[];
+    fold: Element[];
+    set: (mode: Mode) => void;
+  };
+  const KEEP = EXAM_KEEP.join(",");
+
+  onPage((signal) => {
+    const art = document.querySelector<HTMLElement>("article.prose[data-exam]");
+    const sw = document.querySelector<HTMLElement>(".exam-switch");
+    if (!art || !sw) return;
+    const root = document.documentElement;
+    // Find-in-page can open hidden="until-found" content; where the browser
+    // can't, fold with plain `hidden` (shell.css hides it either way).
+    const untilFound = "onbeforematch" in document.body;
+
+    // Sections are the article's direct children, split at each <h2>; the
+    // opening before the first <h2> is one too. Only a section with an exam
+    // text folds: one without shows in full in exam mode.
+    const groups: { head: Element | null; nodes: Element[] }[] = [
+      { head: null, nodes: [] },
+    ];
+    for (const c of art.children) {
+      if (c.tagName === "H2") groups.push({ head: c, nodes: [] });
+      else groups[groups.length - 1].nodes.push(c);
+    }
+    const sections: Section[] = [];
+    for (const { head, nodes } of groups) {
+      const text = nodes.filter((n) => n.matches(".exam-text"));
+      if (!text.length) continue;
+      const fold = nodes.filter((n) => !n.matches(KEEP));
+      const seg = head?.querySelector<HTMLElement>(":scope > .exam-seg");
+      const buttons = seg
+        ? [...seg.querySelectorAll<HTMLElement>("button")]
+        : [];
+      // Name the heading by its own words, not by the switch inside it, and
+      // name the switch by its section, so a list of controls tells the
+      // headings' switches apart.
+      const words = head?.querySelector<HTMLElement>(":scope > .heading-text");
+      if (head?.id && words && seg) {
+        words.id ||= `${head.id}-tekst`;
+        head.setAttribute("aria-labelledby", words.id);
+        seg.removeAttribute("aria-label");
+        seg.setAttribute("aria-labelledby", words.id);
+      }
+      const s: Section = {
+        head,
+        nodes,
+        fold,
+        set(mode) {
+          for (const t of text) t.toggleAttribute("hidden", mode === "hele");
+          for (const f of fold) {
+            if (mode === "hele") f.removeAttribute("hidden");
+            else f.setAttribute("hidden", untilFound ? "until-found" : "");
+          }
+          for (const b of buttons)
+            b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+        },
+      };
+      for (const b of buttons)
+        b.addEventListener("click", () => s.set(b.dataset.mode as Mode), {
+          signal,
+        });
+      // A find-in-page match in folded text: show that section in full.
+      for (const f of fold)
+        f.addEventListener("beforematch", () => s.set("hele"), { signal });
+      sections.push(s);
+    }
+
+    const moduleButtons = [...sw.querySelectorAll<HTMLElement>("button")];
+    const setModule = (mode: Mode, remember: boolean) => {
+      if (mode === "kort") root.setAttribute("data-exam", EXAM_ON);
+      else root.removeAttribute("data-exam");
+      for (const s of sections) s.set(mode);
+      for (const b of moduleButtons)
+        b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+      if (!remember) return;
+      try {
+        localStorage.setItem(
+          sw.dataset.examKey!,
+          mode === "kort" ? EXAM_ON : "hele",
+        );
+      } catch {
+        /* storage blocked: the choice holds for this page only */
+      }
+    };
+    for (const b of moduleButtons)
+      b.addEventListener(
+        "click",
+        () => setModule(b.dataset.mode as Mode, true),
+        {
+          signal,
+        },
+      );
+    setModule(
+      root.getAttribute("data-exam") === EXAM_ON ? "kort" : "hele",
+      false,
+    );
+    // From here the per-element `hidden` does the folding, not the page's
+    // before-script rule (examFoldCss), and the layout is the same as before.
+    art.setAttribute("data-exam-ready", "");
+
+    // A link into folded text, or a search hit (which may sit in folded text),
+    // opens its section. The browser's own jump to the target found nothing
+    // to show, so scroll there again once it is open.
+    const sectionOf = (el: Element) =>
+      sections.find(
+        (s) => s.head === el || s.nodes.some((n) => n.contains(el)),
+      );
+    const opening = sections.find((s) => s.head === null);
+    const openAt = (hash: string, fromSearch: boolean) => {
+      if (root.getAttribute("data-exam") !== EXAM_ON) return;
+      const id = decodeURIComponent(hash.replace(/^#/, ""));
+      const target = id ? document.getElementById(id) : null;
+      // A search hit with no hash is in the opening, before the first heading.
+      const s = target ? sectionOf(target) : fromSearch ? opening : undefined;
+      if (!s) return;
+      const folded = !!target && s.fold.some((f) => f.contains(target));
+      if (!folded && !fromSearch) return;
+      s.set("hele");
+      if (folded) target!.scrollIntoView();
+    };
+    // The palette stores the chosen hit's URL, so a flag left by a hit on
+    // another page can never open a section here.
+    const searchHit = (url: string) => {
+      try {
+        const hit = sessionStorage.getItem(EXAM_SEARCH_FLAG) === url;
+        sessionStorage.removeItem(EXAM_SEARCH_FLAG);
+        return hit;
+      } catch {
+        return false;
+      }
+    };
+    openAt(location.hash, searchHit(location.href));
+    // A link to a place on this same page (an in-page link, or a search hit in
+    // this module) fires neither astro:page-load nor, under the ClientRouter,
+    // hashchange: act on the click, once the router has moved there.
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+          return;
+        const a =
+          e.target instanceof Element
+            ? e.target.closest<HTMLAnchorElement>("a[href]")
+            : null;
+        if (!a) return;
+        const url = new URL(a.href, location.href);
+        if (
+          url.origin !== location.origin ||
+          url.pathname !== location.pathname ||
+          !url.hash
+        )
+          return;
+        const fromSearch = a.matches(".search-result");
+        setTimeout(() => openAt(url.hash, fromSearch && searchHit(url.href)));
+      },
+      { signal },
+    );
+    addEventListener(
+      "hashchange",
+      () => openAt(location.hash, searchHit(location.href)),
+      { signal },
+    );
+  });
+</script>

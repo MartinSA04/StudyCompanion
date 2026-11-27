@@ -220,5 +220,11 @@ Additive since 5.0 (no migration, available when present):
   use); each mark repeats its meaning on hover and, on a tap, in a line inside
   the row. The wording is `ui.examMarkLecturer` / `ui.examMarkGuide`.
 
+- `<ExamText>` and `<CodeBlock exam>` (v5.5.0) → exam mode: a module with
+  exam texts gets a «Kort | Hele» switch under its title, and on «Kort» each
+  section shows its exam text and its widgets in place of its running text
+  (AUTHORING.md §11, WRITING.md §11).
+
 Courses that set neither field render exactly as before: no box, no legend, no
-script, and the same row markup.
+script, and the same row markup. A module without `<ExamText>` has no switch
+and looks as before.

@@ -1,0 +1,16 @@
+---
+/**
+ * A section's exam text (WRITING.md §11): the short version of the section a
+ * reader sees in exam mode, in place of its running text. Written as a block
+ * directly under the section's `##` heading (or in the opening, before the
+ * first heading). Plain running text with no box, since in exam mode it IS the
+ * text.
+ *
+ * Hidden on the normal page, and kept out of the search index, which already
+ * has the full text it shortens. A module with any exam text gets the
+ * «Kort | Hele» switch under its title (lib/rehype-exam-text.ts flags it);
+ * shell.css and ExamSwitch.astro do the rest.
+ */
+---
+
+<div class="exam-text" data-pagefind-ignore="all"><slot /></div>

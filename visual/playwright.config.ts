@@ -60,7 +60,7 @@ export default defineConfig({
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
-      testMatch: "**/katex-indent.spec.ts",
+      testMatch: ["**/katex-indent.spec.ts", "**/exam-mode.spec.ts"],
     },
   ],
   // One `build && preview` per site so a fresh checkout (or CI) needs no manual

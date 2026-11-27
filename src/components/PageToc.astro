@@ -183,10 +183,15 @@ const show = visible.length >= threshold;
       .querySelectorAll<HTMLElement>(".prose :is(h2, h3)")
       .forEach((h) => {
         if (!h.id || h.querySelector(".heading-anchor")) return;
-        const text = document.createElement("span");
-        text.className = "heading-text";
-        while (h.firstChild) text.appendChild(h.firstChild);
-        h.appendChild(text);
+        // A heading with an exam-mode switch arrives with its text already
+        // wrapped (lib/rehype-exam-text.ts); the marker goes between the two.
+        let text = h.querySelector<HTMLElement>(":scope > .heading-text");
+        if (!text) {
+          text = document.createElement("span");
+          text.className = "heading-text";
+          while (h.firstChild) text.appendChild(h.firstChild);
+          h.appendChild(text);
+        }
         const a = document.createElement("a");
         a.href = "#" + h.id;
         a.className = "heading-anchor";
@@ -195,7 +200,7 @@ const show = visible.length >= threshold;
           "Direkte lenke til " + h.textContent?.trim(),
         );
         a.textContent = "#";
-        h.appendChild(a);
+        text.after(a);
       });
   });
 </script>

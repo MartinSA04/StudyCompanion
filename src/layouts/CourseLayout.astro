@@ -53,6 +53,7 @@ import katexMathItalicFont from "katex/dist/fonts/KaTeX_Math-Italic.woff2?url";
 // references inside the emitted CSS to the hashed font assets — verify on a
 // built math page before release.
 import katexCss from "katex/dist/katex.min.css?url";
+import { examKeyFor, EXAM_ON } from "../lib/examMode.ts";
 
 interface Props {
   course: Course;
@@ -282,6 +283,8 @@ checkAccentContrast(accentDark, onAccentDark, "dark");
 if (course.accentDark == null) checkAccentFallback(accentLight);
 
 const themeKey = `sc:theme:${course.code}`;
+// Exam mode's saved choice (lib/examMode.ts), applied before first paint below.
+const examKey = examKeyFor(course.code);
 // Single-sourced from lib/progress so the key template and the scripts that
 // read it can never disagree on the shape.
 const progressKey = progressKeyFor(course.code);
@@ -582,6 +585,33 @@ const hasTools = toolNav.some((t) => t.show);
         </script>
       )
     }
+    {/* Exam mode (lib/examMode.ts): put the reader's saved choice on
+        <html data-exam> before first paint, so a module with exam texts never
+        paints its full text first and then folds. Like the theme, it is set on
+        the INCOMING document during a view-transition swap. Only a module with
+        <ExamText> reacts to the attribute, and only its switch can store «kort»,
+        so on every other page this does nothing. */}
+    <script is:inline define:vars={{ examKey, examOn: EXAM_ON }}>
+      (function () {
+        function applyExam(root) {
+          var on = false;
+          try {
+            on = localStorage.getItem(examKey) === examOn;
+          } catch (e) {
+            /* storage blocked: the normal page */
+          }
+          if (on) root.setAttribute("data-exam", examOn);
+          else root.removeAttribute("data-exam");
+        }
+        applyExam(document.documentElement);
+        if (!window.__scExamBound) {
+          window.__scExamBound = true;
+          document.addEventListener("astro:before-swap", function (e) {
+            applyExam(e.newDocument.documentElement);
+          });
+        }
+      })();
+    </script>
     {
       /* Privacy-friendly analytics. Production builds only (never in `astro
          dev`); GoatCounter is cookieless, so no consent banner is needed.
