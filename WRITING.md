@@ -162,6 +162,16 @@ section, and the examples that name «module 01» come from it.
 - **Sims and figures carry the module.** Design them with the text, as steps of its argument, not as
   illustrations added afterwards. A module typically has a sim or stepper for each mechanism it
   teaches.
+- **Prefer a sim where the reader can act; use a figure where a figure is better.** The guide is
+  meant to be interactive. When there is something in a picture the reader could do (choose an
+  input, build a path, flip a bit, assume something and see what follows), make it a sim, and let
+  the text tell them what to try. When a figure shows the idea better, use the figure: one frame
+  that holds the whole point, a picture the text reads a result off, or a case where a sim would
+  only redraw the same picture with nothing to try (§8.1). The question is which one teaches
+  better, not which one is more interactive. TDT4120 «NP-kompletthet» first had one sim and four
+  figures, and that was «straying from the intent» of the guide. The reduction, the picture of the
+  classes, the circuit and the computer run as a circuit became sims where the reader builds the
+  path, assumes a problem is easy, flips the inputs and sets the certificate.
 - **The text drives the sim.** While a sim is on screen, the text tells the reader what to try and
   names what they will see, then builds on it: «Sett «Antall bindinger» til 1 i simuleringen. Kurven
   er bølgefunksjonen til nivået du har valgt … Velg det antibindende nivået, og kurven er positiv på
