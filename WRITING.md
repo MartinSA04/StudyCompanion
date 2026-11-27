@@ -7,6 +7,8 @@ to write a module that teaches. It is binding on every course repo, and on any a
 Read it before writing a module, and check against §10 before calling one done. §2 is the core.
 §4–§8 are the finishing pass, and a module that follows all of them but skips §2 reads like an
 encyclopedia article.
+§11 is the short exam text each section carries for exam mode, which follows its own subset of
+these rules.
 
 ---
 
@@ -818,3 +820,39 @@ In addition to the definition-of-done in `AUTHORING.md` §8:
 
 Read the built page before shipping. Prose that looked fine in the editor often reads as padding on the
 page.
+
+---
+
+## 11. Exam text
+
+Exam mode is a second, much shorter version of a module, for a reader going over the whole syllabus
+before an exam. A switch under the module title turns it on. Each section has an exam text of its own
+under its heading (`<ExamText>`, AUTHORING.md §11). The section's callouts, statement boxes,
+formulas, figures, tables, exam tasks, quizzes, sims, steppers and the code marked to stay remain
+visible next to it. The running text and the derivations fold away, and a switch at each heading
+shows that section's full text in place of its exam text.
+
+**The reader** has read the module and is revising. The exam text is for recall: it gives back what
+they learned, in a form they can use on the exam. A reader who no longer follows opens the full
+section.
+
+**What the text gives**, for each section: the result, its one reason, and the procedure when the
+section teaches one. A few sentences, no derivation, and no worked numbers, since the exam tasks and
+worked examples that stay visible are the practice. The text is written to stand next to what stays
+visible. It does not repeat a callout or a statement box from its own section, and usually gives
+what they leave out, which is most often the reason.
+
+**Which rules apply.**
+
+- **§2 does not apply.** No intuition first, no sim to lean on, no teaching order. The text states the
+  result and its reason directly.
+- **§5 does not apply in full.** Each result gets its one reason, not the whole chain of reasoning, and
+  no derivation.
+- **«Say each fact once» (§6) does not apply across the two versions.** The exam text tells the module
+  a second time by design. Within exam mode it still says each fact once.
+- **The text may be dense.** Several new terms in a few sentences is expected; the limit on new things
+  at once (§2.4) is for the full text.
+- **§4 applies in full**: the same words and notation as the full text, and every claim checked.
+  §4.5 is read within exam mode: every name, symbol and definite noun is defined in an exam text or in
+  something that stays visible, never only in folded prose.
+- **§6, including its absolutes, and §7 apply in full.**
