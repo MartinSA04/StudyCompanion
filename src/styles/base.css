@@ -193,8 +193,11 @@ figcaption {
    headings 70ch would be inert; Spectral's "0" is exactly 0.5em, so 35rem IS
    70ch at the 1rem body size, and the size-adjusted Georgia fallback
    (fonts.css) tracks it within 0.05%. max-width only shrinks: below 640px the
-   column is already narrower and the cap goes inert on its own. */
-.prose > :is(p, ul, ol, blockquote, h2, h3, h4, hr) {
+   column is already narrower and the cap goes inert on its own. An exam text
+   (.exam-text, shell.css) is a section's running text in exam mode, so it
+   takes the measure too: its paragraphs are not direct children, and capping
+   the wrapper caps them. */
+.prose > :is(p, ul, ol, blockquote, h2, h3, h4, hr, .exam-text) {
   max-width: var(--measure);
 }
 /* Framed plates — every direct child that ISN'T measure-capped prose — clear a
@@ -204,7 +207,21 @@ figcaption {
    NOT cleared — it's narrower than the strip, so it flows past the note. Inert
    when no note is floated (no other right floats exist), so pages without a
    <Sidenote> are unaffected. */
-.prose > :not(p, ul, ol, blockquote, h2, h3, h4, hr, .sidenote, script, style) {
+.prose
+  > :not(
+    p,
+    ul,
+    ol,
+    blockquote,
+    h2,
+    h3,
+    h4,
+    hr,
+    .exam-text,
+    .sidenote,
+    script,
+    style
+  ) {
   clear: right;
 }
 

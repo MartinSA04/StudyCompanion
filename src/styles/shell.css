@@ -844,34 +844,32 @@ html:not([data-exam="kort"]) .exam-switch [data-mode="hele"] {
     inset: calc((100% - 44px) / 2) 0;
   }
 }
-/* A heading's switch shows only in exam mode, at the right end of the
-   heading. The heading text and the deep-link marker keep their own two
-   columns (see the marker rule above); the switch takes a third. */
+/* A heading's switch shows only in exam mode, on a row of its own under the
+   heading text, on the text's left edge. Off at the right end of the heading
+   it stood apart from both the heading and the text it switches, and read as
+   misplaced; under the heading it belongs to the section, and it never
+   squeezes the text. The heading text and the deep-link marker keep their two
+   columns on the first row (see the marker rule above). */
 .prose .exam-seg {
   display: none;
 }
 html[data-exam="kort"] .prose[data-exam] > h2 > .exam-seg {
   display: inline-flex;
-  grid-column: 3;
-  justify-self: end;
-  margin-inline-start: var(--gap-3);
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  margin: var(--gap-2) 0 var(--gap-2);
 }
+/* The trailing 1fr track is load-bearing: the switch spans every column, and
+   with only the two auto tracks its width would be dealt out to them, widening
+   the marker's track and wrapping the heading text early. A flexible track
+   takes a spanning item's extra width instead. */
 html[data-exam="kort"] .prose[data-exam] > h2:has(> .exam-seg) {
   display: grid;
   grid-template-columns: minmax(0, auto) auto 1fr;
   justify-content: start;
   align-items: center;
   column-gap: 0.35em;
-}
-/* On a phone the switch goes under the heading, where it never squeezes the
-   text. */
-@media (max-width: 640px) {
-  html[data-exam="kort"] .prose[data-exam] > h2 > .exam-seg {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: start;
-    margin: var(--gap-2) 0 0;
-  }
 }
 @media print {
   .exam-seg {

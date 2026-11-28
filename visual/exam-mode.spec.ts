@@ -202,7 +202,7 @@ test.describe("exam mode", () => {
     });
   });
 
-  test("the deep-link marker still hugs the heading text in exam mode", async ({
+  test("the switch sits under the heading text, and the marker still hugs it", async ({
     page,
   }) => {
     await page.addInitScript((k) => localStorage.setItem(k, "kort"), KEY);
@@ -215,12 +215,36 @@ test.describe("exam mode", () => {
       return {
         children: [...h.children].map((c) => c.className),
         gap: mark.left - text.right,
-        segAtEnd: Math.abs(seg.right - h.getBoundingClientRect().right) < 1,
+        segBelow: seg.top >= text.bottom - 1,
+        segAtStart: Math.abs(seg.left - text.left) < 1,
       };
     });
     expect(r.children).toEqual(["heading-text", "heading-anchor", "exam-seg"]);
     expect(r.gap).toBeLessThan(24);
-    expect(r.segAtEnd).toBe(true);
+    expect(r.segBelow).toBe(true);
+    expect(r.segAtStart).toBe(true);
+  });
+
+  test("an exam text keeps the reading measure of the prose it shortens", async ({
+    page,
+  }) => {
+    await page.addInitScript((k) => localStorage.setItem(k, "kort"), KEY);
+    await page.goto("/oversikt");
+    const r = await page.evaluate(() => {
+      const art = document.querySelector("article.prose")!;
+      const et = art.querySelector(":scope > .exam-text:not([hidden])")!;
+      const measure = getComputedStyle(
+        art.querySelector(":scope > h2")!,
+      ).maxWidth;
+      return {
+        width: et.getBoundingClientRect().width,
+        measure: parseFloat(measure),
+        frame: art.getBoundingClientRect().width,
+      };
+    });
+    // The 1280px viewport gives the full 820px frame, wider than the measure.
+    expect(r.frame).toBeGreaterThan(r.measure);
+    expect(r.width).toBeCloseTo(r.measure, 0);
   });
 });
 
