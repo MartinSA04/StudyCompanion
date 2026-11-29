@@ -60,7 +60,13 @@ export default defineConfig({
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
-      testMatch: ["**/katex-indent.spec.ts", "**/exam-mode.spec.ts"],
+      // desktop-nav: Safari has no <dialog closedby>, so the palette's
+      // click-outside runs on the fallback script there.
+      testMatch: [
+        "**/katex-indent.spec.ts",
+        "**/exam-mode.spec.ts",
+        "**/desktop-nav.spec.ts",
+      ],
     },
   ],
   // One `build && preview` per site so a fresh checkout (or CI) needs no manual

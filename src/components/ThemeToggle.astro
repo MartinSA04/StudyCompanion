@@ -4,7 +4,8 @@
  *
  * The no-flash init script that sets `data-theme` before first paint lives in
  * CourseLayout's <head>. This component is only the button + the click handler
- * that flips and persists the choice. Persists to `sc:theme:<course.code>`.
+ * that flips and persists the choice. Persists to `sc:theme:<course.code>` only
+ * while the choice differs from the OS theme.
  */
 interface Props {
   /** localStorage key, namespaced per course: `sc:theme:<code>`. */
@@ -115,8 +116,20 @@ import Icon from "./Icon.astro";
               snapRaf = 0;
             });
           });
+          // Two states, not three: following the OS (nothing stored) and an
+          // override. Toggling to the theme the OS shows undoes the override,
+          // so the choice is forgotten and the page follows the OS again;
+          // storing it would pin the page against the OS's next switch. The
+          // check runs only here: a stored choice the OS later comes to match
+          // stays pinned.
           try {
-            if (key) localStorage.setItem(key, next);
+            if (key) {
+              const system = matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+              if (next === system) localStorage.removeItem(key);
+              else localStorage.setItem(key, next);
+            }
           } catch {
             /* private mode / storage disabled — fall through, no persistence */
           }

@@ -34,6 +34,18 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Smooth is for in-page jumps only. ClientRouter restores the saved position
+   (Back/Forward, reload) with a bare scrollTo(x, y), which takes its behaviour
+   from this property: smooth would paint the page at the top and then sweep
+   down to where the reader was. The router keeps data-astro-transition on
+   <html> for a whole swap, and CourseLayout sets data-sc-restoring from the
+   first script of a full load until astro:page-load, so restores land
+   instantly while anchor links stay smooth. */
+html[data-astro-transition],
+html[data-sc-restoring] {
+  scroll-behavior: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

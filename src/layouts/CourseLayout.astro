@@ -656,6 +656,24 @@ const hasTools = toolNav.some((t) => t.show);
       )
     }
 
+    {/* On a full load (a reload, or Back from another site) ClientRouter puts
+        the reader back at the saved position with a bare scrollTo before
+        astro:page-load. html's smooth scroll-behavior would turn that into a
+        sweep down from the top, so base.css holds it at auto while this flag
+        is set. Swaps are covered there by data-astro-transition; ClientRouter
+        does not re-run an identical head inline script, so this runs once per
+        document load. Plain JS body: Astro ships is:inline text verbatim. */}
+    <script is:inline>
+      document.documentElement.setAttribute("data-sc-restoring", "");
+      document.addEventListener(
+        "astro:page-load",
+        function () {
+          document.documentElement.removeAttribute("data-sc-restoring");
+        },
+        { once: true },
+      );
+    </script>
+
     {/* Cross-fade page-to-page navigation, so paging through modules reads as one
         continuous surface. Astro disables the animation under prefers-reduced-motion. */}
     <ClientRouter />
@@ -1142,26 +1160,9 @@ const hasTools = toolNav.some((t) => t.show);
       // focus to a `tabindex="-1"` deep-link target.
       addEventListener("hashchange", focusDeepLinkTarget);
 
-      // ---- Arrow-key prev/next module ----
-      document.addEventListener("keydown", (e) => {
-        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-        const active = document.activeElement;
-        const typing =
-          active instanceof HTMLInputElement ||
-          active instanceof HTMLTextAreaElement ||
-          active instanceof HTMLSelectElement ||
-          active?.getAttribute("contenteditable") === "true";
-        if (typing) return;
-        if (document.querySelector<HTMLDialogElement>(".search-dialog")?.open)
-          return;
-        if (e.key === "ArrowLeft") {
-          const link = document.querySelector("[data-page-prev]");
-          if (link instanceof HTMLAnchorElement) { e.preventDefault(); link.click(); }
-        } else if (e.key === "ArrowRight") {
-          const link = document.querySelector("[data-page-next]");
-          if (link instanceof HTMLAnchorElement) { e.preventDefault(); link.click(); }
-        }
-      });
+      // No page-level arrow-key shortcuts: ←/→ belong to the browser and to
+      // focused scrollers (wide formulas, code, tables). The pager and the
+      // sidebar move between modules.
 
       // ---- Print prep ----
       // Paper is white and has no disclosure triangles: force the light theme

@@ -361,10 +361,7 @@ const optionLabels = options.map(mathStringToText);
           { signal },
         );
         // ↑/↓ moves focus between options (arrow-key group navigation); ←/→
-        // scroll an option too wide for its row, which takes no focus itself —
-        // and, like Stepper's arrows, stop there instead of reaching the
-        // page's global ←/→ module paging. An option that fits leaves ←/→ to
-        // the paging, as before.
+        // scroll an option too wide for its row, which takes no focus itself.
         btn.addEventListener(
           "keydown",
           (e) => {
@@ -380,7 +377,6 @@ const optionLabels = options.map(mathStringToText);
               text.scrollWidth > text.clientWidth
             ) {
               e.preventDefault();
-              e.stopPropagation();
               text.scrollBy({ left: e.key === "ArrowRight" ? 40 : -40 });
             }
           },

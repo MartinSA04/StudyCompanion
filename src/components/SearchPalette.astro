@@ -41,7 +41,7 @@ import Icon from "./Icon.astro";
   })();
 </script>
 
-<dialog class="search-dialog" aria-label={label}>
+<dialog class="search-dialog" aria-label={label} closedby="any">
   <form class="search-box" method="dialog" role="search">
     <Icon name="search" size={20} class="search-icon" />
     <input
@@ -401,6 +401,39 @@ import Icon from "./Icon.astro";
       },
       { signal },
     );
+
+    // Light dismiss: a click on the backdrop closes the palette. closedby="any"
+    // does it natively; Safari has no closedby, so the same rule runs here. A
+    // backdrop click targets the <dialog> itself, at a point outside its box.
+    // The press must start outside as well: a drag that starts in the field
+    // (selecting the query) and ends past the box edge is not a dismiss.
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const onBackdrop = (e: MouseEvent) => {
+        if (e.target !== dialog) return false;
+        const r = dialog.getBoundingClientRect();
+        return (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        );
+      };
+      let pressedOutside = false;
+      dialog.addEventListener(
+        "pointerdown",
+        (e) => {
+          pressedOutside = onBackdrop(e);
+        },
+        { signal },
+      );
+      dialog.addEventListener(
+        "click",
+        (e) => {
+          if (pressedOutside && onBackdrop(e)) dialog.close();
+        },
+        { signal },
+      );
+    }
 
     document.addEventListener(
       "keydown",

@@ -627,8 +627,7 @@ if (src.startsWith("/") && !src.startsWith("//")) {
         { signal },
       );
 
-      // Keyboard, scoped to the widget so it can't fight the page's global
-      // arrow-key module paging (stopPropagation on the arrows).
+      // Keyboard, scoped to the widget.
       fig.addEventListener(
         "keydown",
         (e) => {
@@ -641,13 +640,11 @@ if (src.startsWith("/") && !src.startsWith("//")) {
               // for keyboard users.
               if (target === sizeEl) return;
               e.preventDefault();
-              e.stopPropagation();
               go(stepIndex(idx, frames.length, +1));
               break;
             case "ArrowLeft":
               if (target === sizeEl) return;
               e.preventDefault();
-              e.stopPropagation();
               go(stepIndex(idx, frames.length, -1));
               break;
             case " ":
