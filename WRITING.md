@@ -742,6 +742,13 @@ The framework owns the design. A course-owned sim must look like it was drawn by
 - **Match the existing sims.** Read the sims already in the course's `public/sims/` before adding one.
   They are the house style for marks, colours and controls. Those written before December 2026 are
   laid out for a phone; take their layout from the rule above, not from them.
+- **Math in a sim is typeset like math in the text.** Kets, fractions, roots, subscripts and every
+  formula on a sim's stage, in its readout or in its controls is set with KaTeX (`api.mathLabels`
+  and `api.tex`, `AUTHORING.md` §5) and written the way the module writes them. Unicode stand-ins in the mono font read as
+  code and lose the link to the text. FY2045 «Addisjon av dreieimpulser» first drew its
+  Clebsch–Gordan coefficients as «√(1/2)» and its states as «|0, 1/2⟩», and a root of a half looked
+  «weird». The sim now shows $\tfrac{1}{\sqrt2}$ and $|0, \tfrac12\rangle$, as the text does. Plain
+  numbers with units, counts and words stay text.
 - **Captions render inline math.** Since v4.4.2 `<Simulation caption>` and `<Stepper caption>` run
   the same `$…$` renderer as `<Figure caption>`, so write `$\Delta k$`, not a bare Unicode `Δ`.
   `AUTHORING.md` §6 lists every prop that renders math.
@@ -825,7 +832,7 @@ In addition to the definition-of-done in `AUTHORING.md` §8:
       extremes): no clipped or colliding labels, no page that scrolls sideways (§8.2); readouts
       within the one-sentence budget of §8.1, every caption says what is drawn, says what is not to
       scale, and narrates nothing; no sentence points at a part of a sim by its position on screen.
-- [ ] **Sims use framework classes and tokens only** (§8.2).
+- [ ] **Sims use framework classes and tokens only, and typeset their math** (§8.2).
 - [ ] **Zero long dashes** (§6) in the module *and* in the `course.yaml` entries it added.
 - [ ] **§6 read against the finished text**, including reader-visible props: captions, `<Quiz>` options
       and explanations, `<Callout>` titles, `<Answer>`, `<Statement>`, `<LearningGoals>`,

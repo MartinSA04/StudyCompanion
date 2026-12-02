@@ -304,7 +304,8 @@ export default function init({ canvas, ctx, controls, getSize, onResize }) {
 }
 ```
 
-`api = { canvas, ctx, controls, getSize, onResize, codeBlock, signal }`. The
+`api = { canvas, ctx, controls, getSize, onResize, codeBlock, signal }`, plus
+`mathLabels` and `tex` for a sim that typesets math (below). The
 context is pre-scaled for `devicePixelRatio`, so you work in CSS pixels; the
 framework owns the chrome, sizing, and lazy mount. `signal` is a page-lifecycle
 `AbortSignal` that fires when the page is swapped out (view transitions): stop
@@ -331,6 +332,38 @@ onResize(render);
 
 `onResize` fires on a window resize and a theme change, not when only the
 plate's own width changes.
+
+**Math in a sim.** A sim typesets its math with KaTeX, like the text does
+(`WRITING.md` §8.2). Opt in with one named export, and `api` gains
+`mathLabels`, a layer of KaTeX labels over the drawing, and `tex`:
+
+```js
+export const usesMath = true; // KaTeX loads before init, only for such sims
+
+export default function init({ stage, controls, mathLabels, tex /* … */ }) {
+  function render() {
+    mathLabels.clear(); // at the start of every redraw
+    /* draw the shapes in SVG or on the canvas as before, then the math: */
+    mathLabels.add(120, 40, "\\lvert \\tfrac32, -\\tfrac12\\rangle", {
+      size: 16, color: "var(--muted)", anchor: "start", // start | middle | end
+    });
+    const w = mathLabels.width("\\sqrt{\\tfrac23}", 16); // px, to size a box
+  }
+  output.innerHTML = tex("\\tfrac12"); // a control: KaTeX HTML string
+}
+```
+
+`add(x, y, source, { size, color, anchor, valign, display })` places the label in
+the drawing's own CSS pixels, for a canvas or a dom stage alike. The layer sits
+over the drawing with `pointer-events: none`, so clicks and drags reach the
+shapes below, and it survives a sim that rewrites `stage.innerHTML`. Once
+KaTeX's fonts have loaded, the framework drops the cached widths and calls the
+`onResize` callback, so boxes sized from `width()` fit the real glyphs. Do not
+put KaTeX inside an SVG `<foreignObject>` yourself: Safari places its
+positioned spans wrongly there. A TeX error draws the source in red and does
+not stop the sim. Plain numbers with units and single words stay plain text.
+Write a ket as `\lvert … \rangle`, so a minus sign right after the bar is a
+sign, not an operator.
 
 The `src` is checked **at build time**: a root-relative path (`/sims/…`) that
 doesn't resolve to a real file under the course's `public/` **fails the build**,

@@ -38,6 +38,13 @@
  * animating sim must stop its rAF loop / timers on it (or bind listeners with
  * `{ signal }`), or the loop keeps painting a detached canvas after every
  * navigation.
+ *
+ * Math: a module that exports `usesMath = true` also gets
+ * `tex(source, { display? })`, which returns KaTeX HTML (inline by default)
+ * for a control, and `mathLabels` (`clear`, `add(x, y, source, opts)`,
+ * `width`), a layer of KaTeX labels over the drawing in its own CSS pixels.
+ * KaTeX is loaded only for such modules, before init runs, and its stylesheet
+ * is linked if the page has none.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -238,6 +245,36 @@ if (src.startsWith("/") && !src.startsWith("//")) {
     type CodeBlockController,
   } from "../lib/simRuntime";
   import { onPage } from "../lib/pageLifecycle.ts";
+  import type { SimTex } from "../lib/simTex.ts";
+  import { makeMathLabels, type MathLabels } from "../lib/simMathLabels.ts";
+  // KaTeX's stylesheet as a URL, linked on demand by a sim that typesets math.
+  // Math pages already link it (CourseLayout, `hasMath`); a sim with math on a
+  // page without any still needs the glyph styles.
+  import katexCssUrl from "katex/dist/katex.min.css?url";
+
+  // KaTeX loads only when a sim opts in (`export const usesMath = true`), once
+  // per page load; the import is shared by every sim on the page.
+  let texPromise: Promise<SimTex> | null = null;
+  const loadTex = (): Promise<SimTex> => {
+    texPromise ??= Promise.all([
+      import("katex"),
+      import("../lib/simTex.ts"),
+    ]).then(([k, m]) => m.makeSimTex(k.default));
+    return texPromise;
+  };
+  // Checked on every mount: a view-transition swap can drop a link added to
+  // the previous page's head. Any KaTeX stylesheet counts, so a page whose
+  // asset URLs were rewritten (a base path, a copied page) is not linked twice.
+  const ensureKatexCss = () => {
+    const links = document.querySelectorAll<HTMLLinkElement>(
+      'link[rel="stylesheet"]',
+    );
+    if ([...links].some((l) => /katex[^/]*\.css/.test(l.href))) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = katexCssUrl;
+    document.head.append(link);
+  };
 
   interface BaseApi {
     controls: HTMLElement;
@@ -247,6 +284,10 @@ if (src.startsWith("/") && !src.startsWith("//")) {
     /** Page-lifecycle signal — aborts on the next view-transition swap. The
      * module ties its own rAF loop/timers to it (see the contract above). */
     signal: AbortSignal;
+    /** TeX → KaTeX HTML; present only when the module exports `usesMath = true`. */
+    tex?: SimTex;
+    /** KaTeX labels over the drawing; present only with `usesMath = true`. */
+    mathLabels?: MathLabels;
   }
   interface CanvasApi extends BaseApi {
     canvas: HTMLCanvasElement;
@@ -259,6 +300,8 @@ if (src.startsWith("/") && !src.startsWith("//")) {
   type SimModule = {
     default?: (a: SimApi) => void;
     init?: (a: SimApi) => void;
+    /** Opt in to `api.tex` and `api.mathLabels` (KaTeX is loaded before init). */
+    usesMath?: boolean;
   };
 
   // Throttle a window-resize listener to one callback per animation frame. Bound
@@ -278,10 +321,22 @@ if (src.startsWith("/") && !src.startsWith("//")) {
     );
   };
 
-  const load = (fig: HTMLElement, api: SimApi, signal: AbortSignal) => {
+  const load = (
+    fig: HTMLElement,
+    api: SimApi,
+    signal: AbortSignal,
+    redraw: () => void,
+  ) => {
     const src = fig.dataset.simSrc!;
     importCourseModule<SimModule>(src)
-      .then((mod) => {
+      .then(async (mod) => {
+        if (mod.usesMath) {
+          api.tex = await loadTex();
+          ensureKatexCss();
+          const host = "stage" in api ? api.stage : api.canvas;
+          if (!signal.aborted)
+            api.mathLabels = makeMathLabels(host, api.tex, signal, redraw);
+        }
         // The lazy import can resolve after the page that mounted this sim was
         // swapped out — don't boot the module into a detached stage (it would
         // start a rAF loop nothing ever stops).
@@ -351,6 +406,7 @@ if (src.startsWith("/") && !src.startsWith("//")) {
           signal,
         },
         signal,
+        () => resizeCb?.(),
       );
       return;
     }
@@ -391,6 +447,7 @@ if (src.startsWith("/") && !src.startsWith("//")) {
         signal,
       },
       signal,
+      () => resizeCb?.(),
     );
   };
 

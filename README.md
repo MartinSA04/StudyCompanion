@@ -110,7 +110,9 @@ The module default-exports `init(api)`, called on scroll-into-view, where `api =
 replacing `canvas`/`ctx` for `host="dom"`). The context is pre-scaled for
 `devicePixelRatio`; `signal` is a page-lifecycle `AbortSignal` for teardown across
 view transitions; `codeBlock(id)` returns a controller that drives a `<CodeBlock>`
-in lockstep with what the sim paints. The `src` is verified **at build time**
+in lockstep with what the sim paints. A module that exports `usesMath = true` also
+gets `mathLabels`, a layer of KaTeX labels over the drawing, and `tex(source)`,
+which returns KaTeX HTML for a control; KaTeX loads only for such modules. The `src` is verified **at build time**
 (same for `<Stepper src>`), so a typo can't ship a dead widget. Full walkthrough
 and examples: **`AUTHORING.md` §5**.
 
