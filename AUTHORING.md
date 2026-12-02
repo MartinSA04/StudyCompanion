@@ -311,6 +311,27 @@ framework owns the chrome, sizing, and lazy mount. `signal` is a page-lifecycle
 any `requestAnimationFrame` loop or timer on it — or bind listeners with `{
 signal }` — so a navigated-away sim doesn't keep painting a detached canvas.
 
+**Layout by width.** `height` is the stage height on a computer, where the
+stage is about 786 px wide; design for that first (`WRITING.md` §8.2). Read the
+width from `getSize()` on every redraw and pick the layout from it: side by
+side at 600 px and up, stacked below. The stacked layout usually needs a taller
+stage, so a `host="dom"` sim sets it itself and draws to its own height:
+
+```js
+const PHONE_H = 470;
+function render() {
+  const { w, h: desktopH } = getSize();
+  const h = w >= 600 ? desktopH : PHONE_H;
+  // <Simulation> sets the prop as both height and min-height.
+  stage.style.height = stage.style.minHeight = h + "px";
+  /* draw the side-by-side or the stacked layout into w × h */
+}
+onResize(render);
+```
+
+`onResize` fires on a window resize and a theme change, not when only the
+plate's own width changes.
+
 The `src` is checked **at build time**: a root-relative path (`/sims/…`) that
 doesn't resolve to a real file under the course's `public/` **fails the build**,
 so a typo can't ship a green build with a permanently dead widget. The same

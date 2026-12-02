@@ -680,19 +680,18 @@ All of these are real, from a rewrite the maintainer rejected.
   shuffle. Check it in both themes too: «jo mørkere prikken er» was wrong in dark mode, where the
   dots drawn most opaque are the lightest, and «jo tydeligere prikken er» holds in both. Point at a
   place in a sim by what it is in the physics («der kurven går over fra å bue oppover til å bue
-  nedover»), not by how it is drawn («der det tonede området begynner»).
+  nedover»), not by how it is drawn («der det tonede området begynner»). Point at a part of a sim
+  by what it is («grafen», «stabelen», «tallinja»), not by where it sits («nederst», «øverst i
+  simuleringen»): a sim lays itself out one way on a computer and another on a phone (§8.2), and a
+  position word holds only if every layout keeps it. Seven such sentences in TFY4220 module 06 went
+  wrong when its sims were laid out side by side.
 - **Every state the reader can reach shows the right physics.** A drag, a tap or a slider takes the
   reader to places the text never mentions, and the model has to hold there too. TFY4345's wheel in
   the field round an axis stood still wherever it was dragged, also over the axis, where the work
   round its rim is $2\pi$, and so told the reader the opposite of the physics. Moving parts move like
   the real ones: a damper's piston slides in and out of a cylinder that keeps its length, and only a
-  spring stretches.
-- **Legible at phone width first.** Verify every sim at ≈390 px in both themes, including the slider
-  extremes: axis titles short enough not to clip, few enough ticks that labels cannot collide, and
-  in-drawing labels that shorten or drop when their region gets too narrow. If a label does not fit
-  on a phone, the fix is fewer words in the drawing, not smaller type. A figure is drawn for a
-  phone-width frame (about 310 px): a viewBox about 340 wide with text at least 15 px, and panels that
-  do not fit side by side at that width stacked vertically.
+  spring stretches. A spring keeps its number of coils while it stretches and compresses; a coil count
+  computed from the current length makes coils appear and vanish as it moves.
 - **A video is optional, never the argument.** A good video is a reward: edutainment that makes the
   idea stick, or simply a cool or fun watch that gives the reader a break. It may restate what the
   module says. The module has to work for the reader who never clicks, so never write "se videoen for
@@ -706,6 +705,23 @@ All of these are real, from a rewrite the maintainer rejected.
 
 The framework owns the design. A course-owned sim must look like it was drawn by the framework.
 
+- **Designed for a computer, working on a phone.** Over 95 % of readers use a computer, so sims and
+  figures are designed for the desktop frame and only checked on a phone for what must not break.
+  The sims and figures written before December 2026 were drawn for a phone and left half of the
+  820 px frame empty on a screen; TFY4220 module 06 is the reference for the desktop layout.
+  - *Sims.* The stage is about 786 px wide. Lay the sim out for that width: two views of one event
+    side by side (the ring beside its $\omega(k)$, the $k$-space slice beside $C(T)$, the zone beside
+    the number line before and after), each drawn as large as it fits, and controls in one row where
+    they fit. Choose the stage `height` so the plate's title, drawing and controls show together on
+    a 1536 × 864 laptop screen, about 420 px at most. Below a stage width of about 600 px the sim
+    switches to a stacked layout and sets its own taller stage (`AUTHORING.md` §5).
+  - *Figures.* Draw a graph about 600 px wide, with axis numbers and labels at 18 px and a height that
+    leaves the caption on the same screen. A figure inside an exam task sits in a narrower box: about
+    520 px. On a phone a figure scales down; its main text should stay at about 9 px or more there.
+  - *Checking.* Look at 1536 and 1920 px first, since that is what readers see. Then check ≈390 px in
+    both themes, including the slider extremes: no clipped or colliding labels, no page that scrolls
+    sideways, every control reachable. If a label does not fit on a phone, shorten or drop it in the
+    phone layout; never shrink the desktop type for it.
 - **Never hand-roll chrome.** The framework provides `.sim-readout` for readouts and `.sim-btn` for
   buttons, and `_controls.js` for shared controls. Use them. Do not build your own bordered card with
   inline CSS.
@@ -724,7 +740,8 @@ The framework owns the design. A course-owned sim must look like it was drawn by
   lines. TFY4345's `public/sims/_solid.js` and `_painter.js` are the reference. This is not a
   general style: point masses, wires, lattices, planes and reference surfaces keep the flat drawing.
 - **Match the existing sims.** Read the sims already in the course's `public/sims/` before adding one.
-  They are the house style.
+  They are the house style for marks, colours and controls. Those written before December 2026 are
+  laid out for a phone; take their layout from the rule above, not from them.
 - **Captions render inline math.** Since v4.4.2 `<Simulation caption>` and `<Stepper caption>` run
   the same `$…$` renderer as `<Figure caption>`, so write `$\Delta k$`, not a bare Unicode `Δ`.
   `AUTHORING.md` §6 lists every prop that renders math.
@@ -803,9 +820,11 @@ In addition to the definition-of-done in `AUTHORING.md` §8:
 - [ ] **No formula broken at an unnatural place.** A wide formula scrolls, which is fine; one that
       wraps after `=` or at a `\qquad` comma reads as broken. `aligned` only at natural seams;
       a continuation that should wrap only on phones gets `\allowbreak` (AUTHORING.md §6).
-- [ ] **Every sim checked at phone width** (≈390 px, both themes, slider extremes): no clipped or
-      colliding labels, readouts within the one-sentence budget of §8.1, every caption says what is
-      drawn, says what is not to scale, and narrates nothing.
+- [ ] **Every sim and figure checked on a computer first** (1536 and 1920 px: title, drawing and
+      controls on one laptop screen, the frame used), **then at ≈390 px** (both themes, slider
+      extremes): no clipped or colliding labels, no page that scrolls sideways (§8.2); readouts
+      within the one-sentence budget of §8.1, every caption says what is drawn, says what is not to
+      scale, and narrates nothing; no sentence points at a part of a sim by its position on screen.
 - [ ] **Sims use framework classes and tokens only** (§8.2).
 - [ ] **Zero long dashes** (§6) in the module *and* in the `course.yaml` entries it added.
 - [ ] **§6 read against the finished text**, including reader-visible props: captions, `<Quiz>` options
