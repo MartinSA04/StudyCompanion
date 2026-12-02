@@ -1,5 +1,6 @@
 ---
 import { ignoreInSearch, renderTex } from "../lib/katex.ts";
+import { inlineFormulaTex } from "../lib/inlineFormula.ts";
 import { texToText } from "../lib/mathText.ts";
 import { loadCourse } from "../lib/loadCourse.ts";
 import { TOOL_SLUGS } from "../lib/nav.ts";
@@ -8,9 +9,12 @@ import { assertRequiredString } from "../lib/assertProp.ts";
 /**
  * Inline cross-reference from prose to a formula's row in the Formelsamling.
  * Give it the `id` set on a `course.formulas` entry. With no slotted text it
- * renders the formula itself (server-side KaTeX) as the link; slotted text
- * overrides that label. Deep-links to `#id` on the sheet, where the row flashes
- * via `:target`. Couples with `<Statement>` ids (same anchoring idea).
+ * renders the formula itself (server-side KaTeX) as the link, on one line:
+ * `inlineFormulaTex` sets display fractions at text size, joins `aligned`
+ * rows and drops `\allowbreak`, so the sheet's display form never stands two
+ * lines tall in a sentence. Slotted text overrides that label. Deep-links to
+ * `#id` on the sheet, where the row flashes via `:target`. Couples with
+ * `<Statement>` ids (same anchoring idea).
  */
 interface Props {
   id: string;
@@ -36,7 +40,9 @@ const href = `/${TOOL_SLUGS.formulas}#${id}`;
 const hasText = Astro.slots.has("default");
 const texHtml =
   formula && !hasText
-    ? ignoreInSearch(renderTex(formula.tex, { displayMode: false }))
+    ? ignoreInSearch(
+        renderTex(inlineFormulaTex(formula.tex), { displayMode: false }),
+      )
     : null;
 // Chrome leaves KaTeX's MathML out of a link's accessible name, so a math-only
 // ref would be announced as an unnamed link; name it from the formula's
