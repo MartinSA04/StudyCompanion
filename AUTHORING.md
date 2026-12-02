@@ -353,8 +353,10 @@ export default function init({ stage, controls, mathLabels, tex /* … */ }) {
 }
 ```
 
-`add(x, y, source, { size, color, anchor, valign, display })` places the label in
-the drawing's own CSS pixels, for a canvas or a dom stage alike. The layer sits
+`add(x, y, source, { size, color, anchor, valign, display, halo })` places the label in
+the drawing's own CSS pixels, for a canvas or a dom stage alike. `halo: true`
+outlines the glyphs in the stage's ground colour, like the `paint-order: stroke`
+halo on an SVG label, for a label that crosses a curve or a grid line. The layer sits
 over the drawing with `pointer-events: none`, so clicks and drags reach the
 shapes below, and it survives a sim that rewrites `stage.innerHTML`. Once
 KaTeX's fonts have loaded, the framework drops the cached widths and calls the

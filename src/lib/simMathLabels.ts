@@ -12,6 +12,12 @@ export interface MathLabelOptions {
   valign?: "top" | "middle" | "bottom";
   /** Typeset in display mode (default inline). */
   display?: boolean;
+  /**
+   * Outline the glyphs in the stage's ground colour, like the
+   * `paint-order: stroke` halo on an SVG label, so the label stays legible
+   * where it crosses a curve or a grid line (default false).
+   */
+  halo?: boolean;
 }
 
 /**
@@ -30,6 +36,20 @@ export interface MathLabels {
 
 const SHIFT_X = { start: "0", middle: "-50%", end: "-100%" } as const;
 const SHIFT_Y = { top: "0", middle: "-50%", bottom: "-100%" } as const;
+
+/** A ~2 px outline in the canvas ground: eight sharp shadows round the glyphs. */
+export const HALO_SHADOW = [
+  [1.5, 0],
+  [-1.5, 0],
+  [0, 1.5],
+  [0, -1.5],
+  [1.1, 1.1],
+  [-1.1, 1.1],
+  [1.1, -1.1],
+  [-1.1, -1.1],
+]
+  .map(([x, y]) => `${x}px ${y}px 0.6px var(--canvas-bg)`)
+  .join(",");
 
 /**
  * Build the label layer for one sim. The layer is a sibling of the host
@@ -94,12 +114,14 @@ export function makeMathLabels(
         anchor = "middle",
         valign = "middle",
         display = false,
+        halo = false,
       } = options;
       const el = document.createElement("div");
       el.style.cssText =
         `position:absolute;left:${x}px;top:${y}px;` +
         `transform:translate(${SHIFT_X[anchor]},${SHIFT_Y[valign]});` +
-        `white-space:nowrap;line-height:1;font-size:${size}px;color:${color}`;
+        `white-space:nowrap;line-height:1;font-size:${size}px;color:${color}` +
+        (halo ? `;text-shadow:${HALO_SHADOW}` : "");
       el.innerHTML = tex(source, { display });
       layer.append(el);
       watchFonts();
