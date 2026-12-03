@@ -320,6 +320,10 @@ decide which tasks qualify and how they are written:
   A paper set by an earlier lecturer can test a method this year's lectures never teach: TFY4345's
   2024 and 2025 papers classify fixed points with a trace–determinant chart that neither this year's
   lectures nor Tong cover.
+- **Recent papers, and never for scope.** Take tasks from the course's recent papers. A paper from long
+  before the current course is too old to base a module on: TFY4220 «Fermi-flater» first carried a 2008
+  construction task as its main exam task, and that was «way too old». A task also never decides what a
+  module covers; the syllabus says what is pensum, and the module follows it whether or not a paper asks.
 
 ### Never point at the course's structure
 
