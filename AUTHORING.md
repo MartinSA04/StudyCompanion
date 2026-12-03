@@ -355,8 +355,9 @@ export default function init({ stage, controls, mathLabels, tex /* … */ }) {
 
 `add(x, y, source, { size, color, anchor, valign, display, halo })` places the label in
 the drawing's own CSS pixels, for a canvas or a dom stage alike. `halo: true`
-outlines the glyphs in the stage's ground colour, like the `paint-order: stroke`
-halo on an SVG label, for a label that crosses a curve or a grid line. The layer sits
+outlines the whole label, roots, arrows and fraction bars included, in the stage's
+ground colour, like the `paint-order: stroke` halo on an SVG label, for a label that
+crosses a curve, a grid line or a filled shape. The layer sits
 over the drawing with `pointer-events: none`, so clicks and drags reach the
 shapes below, and it survives a sim that rewrites `stage.innerHTML`. Once
 KaTeX's fonts have loaded, the framework drops the cached widths and calls the

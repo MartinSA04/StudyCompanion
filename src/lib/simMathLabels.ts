@@ -13,9 +13,10 @@ export interface MathLabelOptions {
   /** Typeset in display mode (default inline). */
   display?: boolean;
   /**
-   * Outline the glyphs in the stage's ground colour, like the
-   * `paint-order: stroke` halo on an SVG label, so the label stays legible
-   * where it crosses a curve or a grid line (default false).
+   * Outline the whole label (glyphs, roots, arrows, fraction bars) in the
+   * stage's ground colour, like the `paint-order: stroke` halo on an SVG
+   * label, so it stays legible where it crosses a curve, a grid line or a
+   * filled shape (default false).
    */
   halo?: boolean;
 }
@@ -37,19 +38,25 @@ export interface MathLabels {
 const SHIFT_X = { start: "0", middle: "-50%", end: "-100%" } as const;
 const SHIFT_Y = { top: "0", middle: "-50%", bottom: "-100%" } as const;
 
-/** A ~2 px outline in the canvas ground: eight sharp shadows round the glyphs. */
-export const HALO_SHADOW = [
-  [1.5, 0],
-  [-1.5, 0],
-  [0, 1.5],
-  [0, -1.5],
-  [1.1, 1.1],
-  [-1.1, 1.1],
-  [1.1, -1.1],
-  [-1.1, -1.1],
+/**
+ * A 2 px outline in the canvas ground round everything the label draws. Chained
+ * drop-shadows compound: each copies what the earlier ones drew, so the steps
+ * +1, −2, +1 spread the label over every offset from −2 to +2 px, along x and
+ * then along y. A filter on the element reaches what a text-shadow misses:
+ * KaTeX draws roots, `\vec` arrows and wide accents as SVG and fraction bars
+ * and overlines as borders. Two px out also closes the gaps between glyphs,
+ * as the 4 px `paint-order: stroke` of an SVG label does.
+ */
+export const HALO_FILTER = [
+  [1, 0],
+  [-2, 0],
+  [1, 0],
+  [0, 1],
+  [0, -2],
+  [0, 1],
 ]
-  .map(([x, y]) => `${x}px ${y}px 0.6px var(--canvas-bg)`)
-  .join(",");
+  .map(([x, y]) => `drop-shadow(${x}px ${y}px 0.5px var(--canvas-bg))`)
+  .join(" ");
 
 /**
  * Build the label layer for one sim. The layer is a sibling of the host
@@ -121,7 +128,7 @@ export function makeMathLabels(
         `position:absolute;left:${x}px;top:${y}px;` +
         `transform:translate(${SHIFT_X[anchor]},${SHIFT_Y[valign]});` +
         `white-space:nowrap;line-height:1;font-size:${size}px;color:${color}` +
-        (halo ? `;text-shadow:${HALO_SHADOW}` : "");
+        (halo ? `;filter:${HALO_FILTER}` : "");
       el.innerHTML = tex(source, { display });
       layer.append(el);
       watchFonts();
